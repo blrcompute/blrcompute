@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blrcompute.in/sitemap-index.xml

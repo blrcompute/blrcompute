@@ -1,0 +1,21 @@
+---
+title: "Founding Manifesto"
+description: "blrcompute is an independent computing collective founded in Bengaluru, dedicated to first-principles inquiry across systems, high-performance computing, local AI, mathematics, and experimental computer science."
+author: "blrcompute"
+pubDate: 2026-12-15
+displayDate: "December 2026"
+subject: "Founding"
+permalink: "/manifesto"
+---
+
+Computing has become ordinary infrastructure, yet computation itself remains one of the richest subjects of intellectual inquiry. It sits at an unusual intersection of mathematics, engineering, and physical reality, where formal ideas meet finite memory, energy, and time. Much of contemporary software is built several layers above the machine, on top of abstractions that exist precisely so their details can be ignored. Those abstractions are necessary, yet relying on them uncritically narrows what one can see. blrcompute begins from a simple desire: to look beneath the surface, to understand systems from first principles, and to approach computing as a serious craft and discipline.
+
+Abstractions are always leaky at the edges that matter most. A distributed system reveals its true behaviour under partial failure and network delay. A parallel program is shaped by memory hierarchy, synchronisation, and the physics of data movement. A numerical method succeeds or diverges where finite-precision arithmetic meets a difficult geometry, and local inference is governed by bandwidth, quantisation, and computational efficiency on real hardware. Across systems engineering, high-performance computing, scientific computing, local AI, and formal reasoning and theorem proving, deep fluency comes from descending to the layer where assumptions break and observing what actually happens.
+
+As artificial intelligence becomes more capable, this kind of grounding grows more important. When automated systems can retrieve established knowledge, draft code, and summarise existing literature in seconds, passively accumulating received answers loses much of its value. What remains scarce is first-hand understanding: the judgement to ask a well-posed question, the rigour to notice when a plausible result hides a subtle flaw, and the patience to verify a claim from the ground up. Real learning and engineering increasingly depend on experimentation—writing the code, running the measurement, testing the proof, and creating new knowledge rather than merely consuming what has already been settled.
+
+Independent research has long played a quiet, vital role alongside larger institutions. Universities cultivate depth and long time horizons, yet their incentives often tie curiosity to publication cycles and narrow disciplinary boundaries. Industry brings practical urgency and engineering scale, yet rarely affords space for open-ended inquiry whose usefulness cannot be predicted in advance. There is room for a smaller effort outside both: a place guided by curiosity, technical taste, and patience, where an exploratory prototype, an unexpected negative result, or a question straddling mathematics and systems can be pursued on its own merits.
+
+Work done in this spirit belongs in the open. Open-source software, transparent benchmarks, and experiments that anyone can reproduce and challenge are the surest guard against self-deception. Intellectual honesty demands reporting what failed alongside what worked, stating assumptions plainly, and resisting the temptation to dress modest progress in grand language. In experimental computer science, a small result that holds under scrutiny endures longer than an ambitious claim that cannot be independently checked.
+
+blrcompute begins without established programmes, infrastructure, or a fixed roadmap. It is simply an effort to gather curious engineers, mathematicians, and researchers who care deeply about how computation works—people inclined to study a distributed protocol, tune a kernel, formalise a proof, examine a numerical solver, or push the efficiency of local models because the problem itself is worth understanding. Bengaluru is where this collective begins, shaped by a city full of technical energy and restless minds, but geography is a birthplace rather than a boundary. Serious work travels on its own, and the doors remain open to anyone, anywhere, who shares the same curiosity.

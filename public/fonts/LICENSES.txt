@@ -1,0 +1,28 @@
+Self-hosted Font Licences for blrcompute.in
+===========================================
+
+This website self-hosts all typography directly from its static asset bundle,
+with zero third-party font CDN requests.
+
+1. Source Serif 4
+   Copyright 2014-2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+   Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+   https://scripts.sil.org/OFL
+
+2. Libre Baskerville
+   Copyright 2012 Impallari Type (www.impallari.com).
+   Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+   https://scripts.sil.org/OFL
+
+3. IBM Plex Mono
+   Copyright 2017 IBM Corp. All rights reserved.
+   Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+   https://scripts.sil.org/OFL
+
+4. KaTeX Fonts (Computer Modern / AMS mathematical glyphs)
+   Copyright (c) 2013-2020 Khan Academy and other contributors.
+   Licensed under the MIT License (KaTeX) and SIL Open Font License, Version 1.1.
+   https://katex.org/
+
+Full licence texts are also preserved in node_modules/@fontsource*/*/LICENSE
+and node_modules/katex/LICENSE.

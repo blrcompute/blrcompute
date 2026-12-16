@@ -1,0 +1,19 @@
+---
+import { getEntry, render } from 'astro:content';
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+
+const manifesto = await getEntry('articles', 'manifesto');
+
+if (!manifesto) {
+  throw new Error('Missing src/content/articles/manifesto.md');
+}
+
+const { Content } = await render(manifesto);
+---
+
+<ArticleLayout
+  article={manifesto}
+  subtitle="An independent computing collective."
+>
+  <Content />
+</ArticleLayout>

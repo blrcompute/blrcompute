@@ -1,0 +1,84 @@
+---
+import 'katex/dist/katex.min.css';
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import {
+  estimateReadingTime,
+  formatArticleDate,
+  formatFullDate,
+  getArticleUrl,
+  type ArticleEntry,
+} from '../lib/content';
+
+interface Props {
+  article: ArticleEntry;
+  subtitle?: string;
+}
+
+const { article, subtitle } = Astro.props;
+const { title, description, author, pubDate, updatedDate, subject } = article.data;
+
+const displayDate = formatArticleDate(article);
+const readingTime = estimateReadingTime(article);
+const canonicalPath = getArticleUrl(article);
+const pageTitle = `${title} — blrcompute`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={pubDate.toISOString()}
+  author={author}
+>
+  <SiteHeader />
+
+  <main id="main" class="article-page">
+    <p class="article-back">
+      <a href="/#articles">&larr; Back to index</a>
+    </p>
+
+    <article aria-labelledby="article-title">
+      <header class="article-header">
+        <p class="article-kicker">
+          {subject && (
+            <>
+              <span>{subject}</span>
+              <span class="sep" aria-hidden="true">&middot;</span>
+            </>
+          )}
+          <time datetime={pubDate.toISOString().slice(0, 10)}>{displayDate}</time>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span>{readingTime}</span>
+        </p>
+
+        <h1 id="article-title" class="article-title">{title}</h1>
+
+        {subtitle && <p class="article-subtitle">{subtitle}</p>}
+
+        <p class="article-byline">
+          <span>By {author}</span>
+          {updatedDate && (
+            <>
+              <span class="sep" aria-hidden="true"> &middot; </span>
+              <span>
+                Updated{' '}
+                <time datetime={updatedDate.toISOString().slice(0, 10)}>
+                  {formatFullDate(updatedDate)}
+                </time>
+              </span>
+            </>
+          )}
+        </p>
+      </header>
+
+      <div class="prose">
+        <slot />
+      </div>
+    </article>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

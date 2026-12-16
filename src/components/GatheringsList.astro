@@ -1,0 +1,116 @@
+---
+import {
+  formatGatheringDate,
+  partitionGatherings,
+  type GatheringEntry,
+} from '../lib/content';
+
+interface Props {
+  gatherings: GatheringEntry[];
+}
+
+const { gatherings } = Astro.props;
+const { upcoming, past } = partitionGatherings(gatherings);
+const hasAny = upcoming.length > 0 || past.length > 0;
+---
+
+{
+  !hasAny ? (
+    <p class="empty-note">Our first gathering is in the works.</p>
+  ) : (
+    <>
+      {upcoming.length > 0 && (
+        <div class="ledger-group">
+          <h3 class="ledger-subheading">Upcoming</h3>
+          <ol class="ledger">
+            {upcoming.map((event) => {
+              const d = event.data;
+              const byline = [
+                d.speaker ? `Speaker: ${d.speaker}` : null,
+                d.host ? `Host: ${d.host}` : null,
+                d.location,
+              ]
+                .filter(Boolean)
+                .join(' · ');
+
+              return (
+                <li class="ledger-item">
+                  <div class="ledger-meta">
+                    <time datetime={d.date.toISOString().slice(0, 10)}>
+                      {formatGatheringDate(d.date)}
+                    </time>
+                    {d.time && (
+                      <span class="ledger-meta-sub">
+                        {d.time} {d.timezone}
+                      </span>
+                    )}
+                    {d.format && <span class="ledger-meta-sub">{d.format}</span>}
+                  </div>
+                  <div class="ledger-body">
+                    <h4 class="ledger-title">{d.title}</h4>
+                    {byline && <p class="ledger-byline">{byline}</p>}
+                    <p class="ledger-abstract">{d.description}</p>
+                    {d.registrationUrl && (
+                      <p class="ledger-links">
+                        <a href={d.registrationUrl} rel="noopener noreferrer">Register</a>
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+
+      {past.length > 0 && (
+        <div class="ledger-group">
+          <h3 class="ledger-subheading">Past</h3>
+          <ol class="ledger">
+            {past.map((event) => {
+              const d = event.data;
+              const byline = [
+                d.speaker ? `Speaker: ${d.speaker}` : null,
+                d.host ? `Host: ${d.host}` : null,
+                d.location,
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              const artifacts = [
+                d.recordingUrl ? { label: 'Recording', href: d.recordingUrl } : null,
+                d.slidesUrl ? { label: 'Slides', href: d.slidesUrl } : null,
+                d.codeUrl ? { label: 'Code', href: d.codeUrl } : null,
+              ].filter((item): item is { label: string; href: string } => item !== null);
+
+              return (
+                <li class="ledger-item">
+                  <div class="ledger-meta">
+                    <time datetime={d.date.toISOString().slice(0, 10)}>
+                      {formatGatheringDate(d.date)}
+                    </time>
+                    {d.format && <span class="ledger-meta-sub">{d.format}</span>}
+                  </div>
+                  <div class="ledger-body">
+                    <h4 class="ledger-title">{d.title}</h4>
+                    {byline && <p class="ledger-byline">{byline}</p>}
+                    <p class="ledger-abstract">{d.description}</p>
+                    {artifacts.length > 0 && (
+                      <p class="ledger-links">
+                        {artifacts.map((item, index) => (
+                          <>
+                            {index > 0 && <span class="sep" aria-hidden="true">&middot;</span>}
+                            <a href={item.href} rel="noopener noreferrer">{item.label}</a>
+                          </>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+    </>
+  )
+}

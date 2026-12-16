@@ -1,0 +1,128 @@
+---
+import { generateLorenzFigure } from '../lib/attractor';
+
+const fig = generateLorenzFigure();
+---
+
+<figure class="attractor-figure">
+  <svg
+    class="attractor-svg"
+    viewBox={`0 0 ${fig.viewBoxWidth} ${fig.viewBoxHeight}`}
+    width={fig.viewBoxWidth}
+    height={fig.viewBoxHeight}
+    role="img"
+    aria-labelledby="lorenz-fig-title lorenz-fig-desc"
+  >
+    <title id="lorenz-fig-title">Lorenz attractor phase-space trajectory</title>
+    <desc id="lorenz-fig-desc">
+      Numerical integration of the Lorenz dynamical system projected onto the x-z plane, showing trajectories orbiting two non-trivial equilibria.
+    </desc>
+
+    <!-- Whisper-light coordinate axes and origin guide -->
+    <line
+      x1={fig.axisLeftX}
+      y1={fig.axisBottomY}
+      x2={fig.axisRightX}
+      y2={fig.axisBottomY}
+      stroke="#D5CFC1"
+      stroke-width="0.75"
+    />
+    <line
+      x1={fig.axisLeftX}
+      y1={fig.axisTopY}
+      x2={fig.axisLeftX}
+      y2={fig.axisBottomY}
+      stroke="#D5CFC1"
+      stroke-width="0.75"
+    />
+    <line
+      x1={fig.originX}
+      y1={fig.axisTopY}
+      x2={fig.originX}
+      y2={fig.axisBottomY}
+      stroke="#E2DDD0"
+      stroke-width="0.6"
+      stroke-dasharray="2,3"
+    />
+
+    <!-- Axis tick marks -->
+    <line
+      x1={fig.originX}
+      y1={fig.axisBottomY}
+      x2={fig.originX}
+      y2={fig.axisBottomY + 3.5}
+      stroke="#B9B3A4"
+      stroke-width="0.75"
+    />
+    <line
+      x1={fig.axisLeftX - 3.5}
+      y1={fig.equilibriumLeft.y}
+      x2={fig.axisLeftX}
+      y2={fig.equilibriumLeft.y}
+      stroke="#B9B3A4"
+      stroke-width="0.75"
+    />
+
+    <!-- Axis labels -->
+    <text
+      x={fig.axisRightX}
+      y={fig.axisBottomY + 13}
+      text-anchor="end"
+      font-family="'IBM Plex Mono', monospace"
+      font-size="8.5"
+      fill="#7B786D"
+    >x</text>
+    <text
+      x={fig.axisLeftX - 7}
+      y={fig.axisTopY + 5}
+      text-anchor="end"
+      font-family="'IBM Plex Mono', monospace"
+      font-size="8.5"
+      fill="#7B786D"
+    >z</text>
+
+    <!-- Earlier trajectory (muted archival slate) -->
+    <path
+      d={fig.secondaryPath}
+      fill="none"
+      stroke="#8A877B"
+      stroke-width="0.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.42"
+    />
+
+    <!-- Main trajectory (deep forest ink) -->
+    <path
+      d={fig.primaryPath}
+      fill="none"
+      stroke="#244E45"
+      stroke-width="0.68"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.78"
+    />
+
+    <!-- Non-trivial equilibria C- and C+ -->
+    <circle
+      cx={fig.equilibriumLeft.x}
+      cy={fig.equilibriumLeft.y}
+      r="1.6"
+      fill="#F8F6EF"
+      stroke="#24241F"
+      stroke-width="0.85"
+    />
+    <circle
+      cx={fig.equilibriumRight.x}
+      cy={fig.equilibriumRight.y}
+      r="1.6"
+      fill="#F8F6EF"
+      stroke="#24241F"
+      stroke-width="0.85"
+    />
+  </svg>
+  <figcaption class="attractor-caption">
+    <span>Lorenz system, (x, z) projection</span>
+    <span class="attractor-params">&sigma;=10, &rho;=28, &beta;=8/3</span>
+  </figcaption>
+</figure>

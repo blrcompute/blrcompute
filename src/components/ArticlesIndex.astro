@@ -1,0 +1,48 @@
+---
+import {
+  estimateReadingTime,
+  formatArticleDate,
+  getArticleUrl,
+  sortPublishedArticles,
+  type ArticleEntry,
+} from '../lib/content';
+
+interface Props {
+  articles: ArticleEntry[];
+}
+
+const { articles } = Astro.props;
+const published = sortPublishedArticles(articles);
+---
+
+{
+  published.length === 0 ? (
+    <p class="empty-note">Writing is underway.</p>
+  ) : (
+    <ol class="ledger">
+      {published.map((article) => {
+        const href = getArticleUrl(article);
+        const displayDate = formatArticleDate(article);
+        const readingTime = estimateReadingTime(article);
+        const { title, author, description, subject, pubDate } = article.data;
+
+        return (
+          <li class="ledger-item">
+            <div class="ledger-meta">
+              <time datetime={pubDate.toISOString().slice(0, 10)}>{displayDate}</time>
+              <span class="ledger-meta-sub">{readingTime}</span>
+              {subject && <span class="ledger-meta-sub">{subject}</span>}
+            </div>
+            <div class="ledger-body">
+              <h3 class="ledger-title">
+                <a href={href}>{title}</a>
+              </h3>
+              <p class="ledger-byline">{author}</p>
+              <p class="ledger-abstract">{description}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  )
+}

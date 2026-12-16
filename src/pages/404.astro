@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<BaseLayout
+  title="Page not found — blrcompute"
+  description="The requested page could not be found on blrcompute.in."
+  canonicalPath="/404"
+>
+  <SiteHeader />
+
+  <main id="main" class="not-found">
+    <p class="not-found-code">404</p>
+    <h1>Page not found.</h1>
+    <p>
+      The document or address you requested does not exist here. You may return
+      to the <a href="/">index</a> or read the{' '}
+      <a href="/manifesto">founding manifesto</a>.
+    </p>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import LorenzFigure from '../components/LorenzFigure.astro';
+import GatheringsList from '../components/GatheringsList.astro';
+import ArticlesIndex from '../components/ArticlesIndex.astro';
+
+const articles = await getCollection('articles');
+const gatherings = await getCollection('gatherings');
+---
+
+<BaseLayout
+  title="blrcompute — Exploring the limits of computation"
+  description="blrcompute is an independent computing collective founded in Bengaluru and open to the world, exploring systems engineering, high-performance computing, local AI, mathematics, and experimental computer science."
+  canonicalPath="/"
+>
+  <SiteHeader isHome />
+
+  <main id="main">
+    <section class="masthead" aria-labelledby="masthead-heading">
+      <div>
+        <h1 id="masthead-heading" class="masthead-lead">
+          Exploring the limits of computation.
+        </h1>
+        <p class="masthead-copy">
+          An independent computing collective for people interested in machines,
+          mathematics and intelligence.
+        </p>
+        <p class="masthead-copy">
+          We come together to study, experiment, build and share what we discover.
+        </p>
+        <p class="masthead-foot">
+          <span class="masthead-motto">Born in Bengaluru. Open to the world.</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <a href="/manifesto">Read the founding manifesto</a>
+        </p>
+      </div>
+      <LorenzFigure />
+    </section>
+
+    <section id="meetups" class="section" aria-labelledby="meetups-heading">
+      <div class="section-header">
+        <h2 id="meetups-heading" class="section-heading">
+          <span class="section-index" aria-hidden="true">01</span>
+          <span>Meetups &amp; Talks</span>
+        </h2>
+      </div>
+      <p class="section-intro">
+        A place for curious people to come together, exchange ideas and explore
+        difficult technical questions. We host small, substantive
+        gatherings&mdash;technical talks, live experiments, paper discussions,
+        engineering sessions and collaborative exploration.
+      </p>
+      <GatheringsList gatherings={gatherings} />
+    </section>
+
+    <section id="articles" class="section" aria-labelledby="articles-heading">
+      <div class="section-header">
+        <h2 id="articles-heading" class="section-heading">
+          <span class="section-index" aria-hidden="true">02</span>
+          <span>Articles</span>
+        </h2>
+        <a class="section-aside" href="/rss.xml">RSS</a>
+      </div>
+      <p class="section-intro">
+        Original writing on computation, mathematics and engineering&mdash;technical
+        essays, research notes, reproducible experiments, benchmarks, mathematical
+        explorations and observations from our work.
+      </p>
+      <ArticlesIndex articles={articles} />
+    </section>
+
+    <section id="residency" class="section" aria-labelledby="residency-heading">
+      <div class="section-header">
+        <h2 id="residency-heading" class="section-heading">
+          <span class="section-index" aria-hidden="true">03</span>
+          <span>Residency</span>
+        </h2>
+        <span class="section-aside-italic">Coming soon</span>
+      </div>
+      <div class="residency-body">
+        <p class="residency-lead">A different way to study computing.</p>
+        <p>
+          An immersive engineering residency for people who want to go beyond
+          consuming established knowledge and begin exploring, building and
+          investigating computational systems themselves.
+        </p>
+        <p>
+          Built around difficult problems, first-hand experimentation and
+          collaboration with other curious engineers.
+        </p>
+        <p class="residency-footnote">More details to follow.</p>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
