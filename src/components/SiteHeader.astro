@@ -7,13 +7,9 @@ const { isHome = false } = Astro.props;
 ---
 
 <header class="site-header">
-  {
-    isHome ? (
-      <a class="wordmark" href="/" aria-current="page">blrcompute</a>
-    ) : (
-      <a class="wordmark" href="/">blrcompute</a>
-    )
-  }
+  <a class="wordmark" href="/" aria-current={isHome ? 'page' : undefined}>
+    <span class="wordmark-blr">blr</span><span class="wordmark-compute">compute</span>
+  </a>
   <nav class="site-nav" aria-label="Primary">
     <a href={isHome ? '#meetups' : '/#meetups'}>Meetups &amp; Talks</a>
     <a href={isHome ? '#articles' : '/#articles'}>Articles</a>

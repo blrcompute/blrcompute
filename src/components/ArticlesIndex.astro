@@ -1,6 +1,5 @@
 ---
 import {
-  estimateReadingTime,
   formatArticleDate,
   getArticleUrl,
   sortPublishedArticles,
@@ -13,33 +12,32 @@ interface Props {
 
 const { articles } = Astro.props;
 const published = sortPublishedArticles(articles);
+
+function formatCompactDate(article: ArticleEntry): string {
+  const full = formatArticleDate(article);
+  return full.replace('December', 'Dec').replace('November', 'Nov').replace('October', 'Oct').replace('September', 'Sep').replace('August', 'Aug').replace('February', 'Feb').replace('January', 'Jan');
+}
 ---
 
 {
   published.length === 0 ? (
-    <p class="empty-note">Writing is underway.</p>
+    <p class="section-lead">Essays, experiments and working notes on computation.</p>
   ) : (
-    <ol class="ledger">
+    <ol class="journal-index">
       {published.map((article) => {
         const href = getArticleUrl(article);
-        const displayDate = formatArticleDate(article);
-        const readingTime = estimateReadingTime(article);
-        const { title, author, description, subject, pubDate } = article.data;
+        const dateLabel = formatCompactDate(article);
+        const { title, pubDate, subject } = article.data;
 
         return (
-          <li class="ledger-item">
-            <div class="ledger-meta">
-              <time datetime={pubDate.toISOString().slice(0, 10)}>{displayDate}</time>
-              <span class="ledger-meta-sub">{readingTime}</span>
-              {subject && <span class="ledger-meta-sub">{subject}</span>}
-            </div>
-            <div class="ledger-body">
-              <h3 class="ledger-title">
-                <a href={href}>{title}</a>
-              </h3>
-              <p class="ledger-byline">{author}</p>
-              <p class="ledger-abstract">{description}</p>
-            </div>
+          <li class="journal-index-item">
+            <time class="journal-index-date" datetime={pubDate.toISOString().slice(0, 10)}>
+              {dateLabel}
+            </time>
+            <span class="journal-index-entry">
+              <a class="journal-index-title" href={href}>{title}</a>
+              {subject && <span class="journal-index-subject">{subject}</span>}
+            </span>
           </li>
         );
       })}

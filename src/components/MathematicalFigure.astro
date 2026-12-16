@@ -1,0 +1,79 @@
+---
+import { getFigure, type FigureKey } from '../lib/figures';
+
+interface Props {
+  figure: FigureKey;
+  idPrefix?: string;
+}
+
+const { figure, idPrefix = 'masthead' } = Astro.props;
+const data = getFigure(figure);
+const titleId = `${idPrefix}-${data.id}-title`;
+const descId = `${idPrefix}-${data.id}-desc`;
+---
+
+<figure class="math-figure">
+  <svg
+    class="math-figure-svg"
+    viewBox={`0 0 ${data.viewBoxWidth} ${data.viewBoxHeight}`}
+    width={data.viewBoxWidth}
+    height={data.viewBoxHeight}
+    role="img"
+    aria-labelledby={`${titleId} ${descId}`}
+  >
+    <title id={titleId}>{data.title}</title>
+    <desc id={descId}>{data.description}</desc>
+
+    {data.rects?.map((rect) => (
+      <rect
+        x={rect.x}
+        y={rect.y}
+        width={rect.width}
+        height={rect.height}
+        fill={rect.fill ?? 'none'}
+        stroke={rect.stroke}
+        stroke-width={rect.strokeWidth}
+        opacity={rect.opacity}
+      />
+    ))}
+
+    {data.lines?.map((line) => (
+      <line
+        x1={line.x1}
+        y1={line.y1}
+        x2={line.x2}
+        y2={line.y2}
+        stroke={line.stroke}
+        stroke-width={line.strokeWidth}
+        opacity={line.opacity}
+        stroke-dasharray={line.strokeDasharray}
+      />
+    ))}
+
+    {data.paths.map((path) => (
+      <path
+        d={path.d}
+        fill={path.fill ?? 'none'}
+        stroke={path.stroke}
+        stroke-width={path.strokeWidth}
+        opacity={path.opacity}
+        stroke-linecap={path.strokeLinecap}
+        stroke-linejoin={path.strokeLinejoin}
+        stroke-dasharray={path.strokeDasharray}
+      />
+    ))}
+
+    {data.circles?.map((circle) => (
+      <circle
+        cx={circle.cx}
+        cy={circle.cy}
+        r={circle.r}
+        fill={circle.fill}
+        stroke={circle.stroke}
+        stroke-width={circle.strokeWidth}
+        opacity={circle.opacity}
+      />
+    ))}
+  </svg>
+  <figcaption class="math-figure-caption">{data.caption}</figcaption>
+</figure>

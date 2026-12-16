@@ -16,17 +16,17 @@ const hasAny = upcoming.length > 0 || past.length > 0;
 
 {
   !hasAny ? (
-    <p class="empty-note">Our first gathering is in the works.</p>
+    <p class="empty-note">First gathering to be announced.</p>
   ) : (
     <>
       {upcoming.length > 0 && (
         <div class="ledger-group">
           <h3 class="ledger-subheading">Upcoming</h3>
-          <ol class="ledger">
+          <ol class="compact-list">
             {upcoming.map((event) => {
               const d = event.data;
               const byline = [
-                d.speaker ? `Speaker: ${d.speaker}` : null,
+                d.speaker ? d.speaker : null,
                 d.host ? `Host: ${d.host}` : null,
                 d.location,
               ]
@@ -34,24 +34,23 @@ const hasAny = upcoming.length > 0 || past.length > 0;
                 .join(' · ');
 
               return (
-                <li class="ledger-item">
-                  <div class="ledger-meta">
+                <li class="compact-item">
+                  <div class="compact-date">
                     <time datetime={d.date.toISOString().slice(0, 10)}>
                       {formatGatheringDate(d.date)}
                     </time>
                     {d.time && (
-                      <span class="ledger-meta-sub">
+                      <span class="compact-date-sub">
                         {d.time} {d.timezone}
                       </span>
                     )}
-                    {d.format && <span class="ledger-meta-sub">{d.format}</span>}
                   </div>
-                  <div class="ledger-body">
-                    <h4 class="ledger-title">{d.title}</h4>
-                    {byline && <p class="ledger-byline">{byline}</p>}
-                    <p class="ledger-abstract">{d.description}</p>
+                  <div class="compact-body">
+                    <h4 class="compact-title">{d.title}</h4>
+                    {byline && <p class="compact-meta">{byline}</p>}
+                    <p class="compact-desc">{d.description}</p>
                     {d.registrationUrl && (
-                      <p class="ledger-links">
+                      <p class="compact-links">
                         <a href={d.registrationUrl} rel="noopener noreferrer">Register</a>
                       </p>
                     )}
@@ -66,11 +65,11 @@ const hasAny = upcoming.length > 0 || past.length > 0;
       {past.length > 0 && (
         <div class="ledger-group">
           <h3 class="ledger-subheading">Past</h3>
-          <ol class="ledger">
+          <ol class="compact-list">
             {past.map((event) => {
               const d = event.data;
               const byline = [
-                d.speaker ? `Speaker: ${d.speaker}` : null,
+                d.speaker ? d.speaker : null,
                 d.host ? `Host: ${d.host}` : null,
                 d.location,
               ]
@@ -83,19 +82,18 @@ const hasAny = upcoming.length > 0 || past.length > 0;
               ].filter((item): item is { label: string; href: string } => item !== null);
 
               return (
-                <li class="ledger-item">
-                  <div class="ledger-meta">
+                <li class="compact-item">
+                  <div class="compact-date">
                     <time datetime={d.date.toISOString().slice(0, 10)}>
                       {formatGatheringDate(d.date)}
                     </time>
-                    {d.format && <span class="ledger-meta-sub">{d.format}</span>}
                   </div>
-                  <div class="ledger-body">
-                    <h4 class="ledger-title">{d.title}</h4>
-                    {byline && <p class="ledger-byline">{byline}</p>}
-                    <p class="ledger-abstract">{d.description}</p>
+                  <div class="compact-body">
+                    <h4 class="compact-title">{d.title}</h4>
+                    {byline && <p class="compact-meta">{byline}</p>}
+                    <p class="compact-desc">{d.description}</p>
                     {artifacts.length > 0 && (
-                      <p class="ledger-links">
+                      <p class="compact-links">
                         {artifacts.map((item, index) => (
                           <>
                             {index > 0 && <span class="sep" aria-hidden="true">&middot;</span>}

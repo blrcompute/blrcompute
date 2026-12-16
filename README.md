@@ -89,7 +89,11 @@ registrationUrl: "https://example.org/rsvp"   # Optional
 ```
 
 - Gatherings dated today or later appear under **Upcoming**; earlier gatherings move automatically to **Past** on rebuild.
-- When no gatherings are published, **01 — Meetups & Talks** displays *Our first gathering is in the works.*
+- When no gatherings are published, **Meetups & Talks** displays *First gathering to be announced.*
+
+### Mathematical figures
+
+Programmatic SVG figures live in [`src/lib/figures/`](src/lib/figures/) (Poincaré disk `{7, 3}` hyperbolic tessellation, fourth-order Hilbert curve, analytical iso-contour field, 3D numerical wireframe surface, and logistic-map bifurcation diagram) and render statically at build time via [`src/components/MathematicalFigure.astro`](src/components/MathematicalFigure.astro) with zero client-side JavaScript.
 
 ---
 

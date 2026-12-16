@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import LorenzFigure from '../components/LorenzFigure.astro';
+import MathematicalFigure from '../components/MathematicalFigure.astro';
 import GatheringsList from '../components/GatheringsList.astro';
 import ArticlesIndex from '../components/ArticlesIndex.astro';
 
@@ -12,86 +12,61 @@ const gatherings = await getCollection('gatherings');
 ---
 
 <BaseLayout
-  title="blrcompute — Exploring the limits of computation"
-  description="blrcompute is an independent computing collective founded in Bengaluru and open to the world, exploring systems engineering, high-performance computing, local AI, mathematics, and experimental computer science."
+  title="blrcompute — Computation as a pursuit"
+  description="An independent collective exploring computing, mathematics and machine intelligence. Born in Bengaluru. Open to the world."
   canonicalPath="/"
 >
   <SiteHeader isHome />
 
   <main id="main">
     <section class="masthead" aria-labelledby="masthead-heading">
-      <div>
+      <div class="masthead-text">
         <h1 id="masthead-heading" class="masthead-lead">
-          Exploring the limits of computation.
+          Computation as a pursuit.
         </h1>
         <p class="masthead-copy">
-          An independent computing collective for people interested in machines,
-          mathematics and intelligence.
+          An independent collective exploring computing, mathematics and machine
+          intelligence.
         </p>
-        <p class="masthead-copy">
-          We come together to study, experiment, build and share what we discover.
-        </p>
-        <p class="masthead-foot">
-          <span class="masthead-motto">Born in Bengaluru. Open to the world.</span>
-          <span class="sep" aria-hidden="true">&middot;</span>
-          <a href="/manifesto">Read the founding manifesto</a>
+        <p class="masthead-action">
+          <a href="/manifesto">Founding manifesto</a>
         </p>
       </div>
-      <LorenzFigure />
+      <MathematicalFigure figure="hyperbolic" idPrefix="home" />
     </section>
 
-    <section id="meetups" class="section" aria-labelledby="meetups-heading">
-      <div class="section-header">
-        <h2 id="meetups-heading" class="section-heading">
-          <span class="section-index" aria-hidden="true">01</span>
-          <span>Meetups &amp; Talks</span>
-        </h2>
+    <section id="meetups" class="band" aria-labelledby="meetups-heading">
+      <div class="band-label">
+        <h2 id="meetups-heading" class="band-heading">Meetups &amp; Talks</h2>
       </div>
-      <p class="section-intro">
-        A place for curious people to come together, exchange ideas and explore
-        difficult technical questions. We host small, substantive
-        gatherings&mdash;technical talks, live experiments, paper discussions,
-        engineering sessions and collaborative exploration.
-      </p>
-      <GatheringsList gatherings={gatherings} />
+      <div class="band-content">
+        <p class="section-lead">
+          Technical conversations, live experiments and shared curiosity.
+        </p>
+        <GatheringsList gatherings={gatherings} />
+      </div>
     </section>
 
-    <section id="articles" class="section" aria-labelledby="articles-heading">
-      <div class="section-header">
-        <h2 id="articles-heading" class="section-heading">
-          <span class="section-index" aria-hidden="true">02</span>
-          <span>Articles</span>
-        </h2>
-        <a class="section-aside" href="/rss.xml">RSS</a>
+    <section id="articles" class="band" aria-labelledby="articles-heading">
+      <div class="band-label">
+        <h2 id="articles-heading" class="band-heading">Articles</h2>
+        <a class="band-meta-link" href="/rss.xml">RSS</a>
       </div>
-      <p class="section-intro">
-        Original writing on computation, mathematics and engineering&mdash;technical
-        essays, research notes, reproducible experiments, benchmarks, mathematical
-        explorations and observations from our work.
-      </p>
-      <ArticlesIndex articles={articles} />
+      <div class="band-content">
+        <ArticlesIndex articles={articles} />
+      </div>
     </section>
 
-    <section id="residency" class="section" aria-labelledby="residency-heading">
-      <div class="section-header">
-        <h2 id="residency-heading" class="section-heading">
-          <span class="section-index" aria-hidden="true">03</span>
-          <span>Residency</span>
-        </h2>
-        <span class="section-aside-italic">Coming soon</span>
+    <section id="residency" class="band" aria-labelledby="residency-heading">
+      <div class="band-label">
+        <h2 id="residency-heading" class="band-heading">Residency</h2>
+        <span class="band-status">Coming soon</span>
       </div>
-      <div class="residency-body">
-        <p class="residency-lead">A different way to study computing.</p>
-        <p>
-          An immersive engineering residency for people who want to go beyond
-          consuming established knowledge and begin exploring, building and
-          investigating computational systems themselves.
+      <div class="band-content">
+        <p class="section-lead">
+          An immersive programme for engineers who want to build, investigate and
+          understand.
         </p>
-        <p>
-          Built around difficult problems, first-hand experimentation and
-          collaboration with other curious engineers.
-        </p>
-        <p class="residency-footnote">More details to follow.</p>
       </div>
     </section>
   </main>
