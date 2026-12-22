@@ -1,6 +1,5 @@
 ---
 import {
-  formatArticleDate,
   getArticleUrl,
   sortPublishedArticles,
   type ArticleEntry,
@@ -11,36 +10,41 @@ interface Props {
 }
 
 const { articles } = Astro.props;
-const published = sortPublishedArticles(articles);
+const memos = sortPublishedArticles(articles).filter(
+  (article) => article.data.permalink !== '/manifesto'
+);
 
-function formatCompactDate(article: ArticleEntry): string {
-  const full = formatArticleDate(article);
-  return full.replace('December', 'Dec').replace('November', 'Nov').replace('October', 'Oct').replace('September', 'Sep').replace('August', 'Aug').replace('February', 'Feb').replace('January', 'Jan');
+const total = memos.length;
+
+function formatMemoDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 }
 ---
 
-{
-  published.length === 0 ? (
-    <p class="section-lead">Essays, experiments and working notes on computation.</p>
-  ) : (
-    <ol class="journal-index">
-      {published.map((article) => {
-        const href = getArticleUrl(article);
-        const dateLabel = formatCompactDate(article);
-        const { title, pubDate, subject } = article.data;
+<ol class="memo-list">
+  {memos.map((article, idx) => {
+    const memoNum = String(total - idx).padStart(2, '0');
+    const href = getArticleUrl(article);
+    const { title, description, pubDate } = article.data;
 
-        return (
-          <li class="journal-index-item">
-            <time class="journal-index-date" datetime={pubDate.toISOString().slice(0, 10)}>
-              {dateLabel}
-            </time>
-            <span class="journal-index-entry">
-              <a class="journal-index-title" href={href}>{title}</a>
-              {subject && <span class="journal-index-subject">{subject}</span>}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  )
-}
+    return (
+      <li class="memo-item">
+        <div class="memo-meta">
+          <span class="memo-id">MEMO {memoNum}</span>
+          <time class="memo-date" datetime={pubDate.toISOString().slice(0, 10)}>
+            {formatMemoDate(pubDate)}
+          </time>
+        </div>
+        <h3 class="memo-title">
+          <a href={href}>{title}</a>
+        </h3>
+        <p class="memo-abstract">{description}</p>
+      </li>
+    );
+  })}
+</ol>

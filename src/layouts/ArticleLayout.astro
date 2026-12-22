@@ -37,7 +37,7 @@ const pageTitle = `${title} — blrcompute`;
 
   <main id="main" class="article-page">
     <p class="article-back">
-      <a href="/#articles">&larr; Back to index</a>
+      <a href="/">&larr; All memos</a>
     </p>
 
     <article aria-labelledby="article-title">
@@ -59,7 +59,7 @@ const pageTitle = `${title} — blrcompute`;
         {subtitle && <p class="article-subtitle">{subtitle}</p>}
 
         <p class="article-byline">
-          <span>By {author}</span>
+          <span>{author}</span>
           {updatedDate && (
             <>
               <span class="sep" aria-hidden="true"> &middot; </span>

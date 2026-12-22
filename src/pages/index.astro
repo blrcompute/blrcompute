@@ -3,71 +3,50 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import MathematicalFigure from '../components/MathematicalFigure.astro';
 import GatheringsList from '../components/GatheringsList.astro';
 import ArticlesIndex from '../components/ArticlesIndex.astro';
 
 const articles = await getCollection('articles');
 const gatherings = await getCollection('gatherings');
+const hasGatherings = gatherings.some((g) => !g.data.draft);
 ---
 
 <BaseLayout
-  title="blrcompute — Computation as a pursuit"
-  description="An independent collective exploring computing, mathematics and machine intelligence. Born in Bengaluru. Open to the world."
+  title="blrcompute — Technical Memos"
+  description="Independent computing research notes from Bengaluru: systems engineering, quantisation, numerical methods, and formal theorem proving."
   canonicalPath="/"
 >
   <SiteHeader isHome />
 
   <main id="main">
-    <section class="masthead" aria-labelledby="masthead-heading">
-      <div class="masthead-text">
-        <h1 id="masthead-heading" class="masthead-lead">
-          Computation as a pursuit.
-        </h1>
-        <p class="masthead-copy">
-          An independent collective exploring computing, mathematics and machine
-          intelligence.
-        </p>
-        <p class="masthead-action">
-          <a href="/manifesto">Founding manifesto</a>
-        </p>
-      </div>
-      <MathematicalFigure figure="hyperbolic" idPrefix="home" />
+    <section class="intro" aria-label="About blrcompute">
+      <p>
+        Independent computing research notes from Bengaluru, India. Experiments in
+        systems engineering, low-precision inference, numerical methods, and formal
+        proofs. Read the <a href="/manifesto">founding manifesto</a>.
+      </p>
     </section>
 
-    <section id="meetups" class="band" aria-labelledby="meetups-heading">
-      <div class="band-label">
-        <h2 id="meetups-heading" class="band-heading">Meetups &amp; Talks</h2>
+    <section id="memos" class="section" aria-labelledby="memos-heading">
+      <div class="section-bar">
+        <h2 id="memos-heading" class="section-heading">Technical Memos</h2>
       </div>
-      <div class="band-content">
-        <p class="section-lead">
-          Technical conversations, live experiments and shared curiosity.
-        </p>
+      <ArticlesIndex articles={articles} />
+    </section>
+
+    <section id="bengaluru" class="section section-compact" aria-labelledby="bengaluru-heading">
+      <div class="section-bar">
+        <h2 id="bengaluru-heading" class="section-heading">In Bengaluru</h2>
+      </div>
+      {hasGatherings ? (
         <GatheringsList gatherings={gatherings} />
-      </div>
-    </section>
-
-    <section id="articles" class="band" aria-labelledby="articles-heading">
-      <div class="band-label">
-        <h2 id="articles-heading" class="band-heading">Articles</h2>
-        <a class="band-meta-link" href="/rss.xml">RSS</a>
-      </div>
-      <div class="band-content">
-        <ArticlesIndex articles={articles} />
-      </div>
-    </section>
-
-    <section id="residency" class="band" aria-labelledby="residency-heading">
-      <div class="band-label">
-        <h2 id="residency-heading" class="band-heading">Residency</h2>
-        <span class="band-status">Coming soon</span>
-      </div>
-      <div class="band-content">
-        <p class="section-lead">
-          An immersive programme for engineers who want to build, investigate and
-          understand.
+      ) : (
+        <p class="plain-note">
+          Small technical meetups and an engineering residency are in the works.
+          Until dates are posted, all work is published in the memos above and on{' '}
+          <a href="https://github.com/blrcompute" rel="me noopener noreferrer">GitHub</a>.
         </p>
-      </div>
+      )}
     </section>
   </main>
 
