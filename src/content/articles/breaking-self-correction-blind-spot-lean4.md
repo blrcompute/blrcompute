@@ -9,9 +9,9 @@ readingTime: "4 min"
 draft: false
 ---
 
-In [Memo 04](/articles/lean4-repair-vs-blind-sampling/), feeding a failed Lean 4 proof and exact compiler diagnostics back to `Goedel-LM/Goedel-Prover-V2-8B` (`FP8`) lost to fresh blind sampling by `12` theorems at the same `8,192`-token ceiling (`170/244` vs `182/244`, `p = 0.0071`).
+In [Memo 04](/articles/lean4-repair-vs-blind-sampling/), feeding a failed Lean 4 proof and exact compiler diagnostics back to `Goedel-LM/Goedel-Prover-V2-8B` ([Lin et al., 2025](https://arxiv.org/abs/2508.03613)) in `FP8` lost to fresh blind sampling by `12` theorems on `miniF2F-test` ([Zheng et al., 2022](https://arxiv.org/abs/2109.00110)) at the same `8,192`-token ceiling (`170/244` vs `182/244`, `p = 0.0071`).
 
-Recent work on the self-correction blind spot points to two distinct mechanisms that could cause that collapse. One is **role ownership**: models hesitate to overturn mistakes located inside their own prior `assistant` turn, even when they can fix identical bugs attributed to an external user. The other is **in-context code anchoring**: once flawed Lean tactics appear in the prompt, attention latches onto the failing proof plan regardless of who wrote it.
+Recent literature points to two distinct mechanisms behind that collapse. One is **role ownership**: *Self-Correction Bench* ([Tsui, 2025](https://arxiv.org/abs/2507.02778)) showed that language models often fail to fix mistakes inside their own prior `assistant` turn even when they fix identical errors attributed to an external `user`. The other is **in-context code anchoring**: once flawed Lean tactics appear in the prompt, attention latches onto the failing proof plan regardless of who wrote it, which motivates Lean-elaborator error localisation and subgoal isolation ([Ospanov et al., 2025](https://arxiv.org/abs/2505.05758); [Kim & Yun, 2026](https://arxiv.org/abs/2606.20068)).
 
 To separate those mechanisms directly in Lean 4.9.0, I ran three new `FP8` interventions on the exact same `99` Round-0 unsolved `miniF2F-test` theorems (`init_k = 2`, `145/244` solved) with the exact same `2` rounds × `2` samples schedule and `8,192`-token ceiling used for `Repair 8K` and `Blind 8K`:
 
@@ -118,4 +118,12 @@ Three clear findings come out of the five-arm ladder:
 
 Although `Blind 8K` won as a single policy (`182/244` in `20.6 s/thm`), feedback still proved theorems that blind sampling missed. `Goal-Only 8K` solved `algebra_apbon2pownleqapownpbpowon2`, `induction_sumkexp3eqsumksq`, and `mathd_algebra_17` where `Blind 8K` failed (`+6` complementary theorems overall: `Blind 8K ∪ Goal-Only 8K = 188/244`, `77.0%`, and the five-arm union reaches `190/244`, `77.9%`).
 
-For an off-the-shelf prover, prompt engineering alone only cuts the self-correction blind spot in half (`12` theorems down to `6`). Stripping broken tactics helps sharply, and dropping old code entirely helps even more on multi-line dead ends, while reframing chat roles does nothing. Closing the remaining gap requires training the repair policy directly against the Lean 4 kernel with process-level rewards on disjoint validation failures, which is the natural next experiment.
+For an off-the-shelf prover, prompt engineering alone only cuts the self-correction blind spot in half (`12` theorems down to `6`). Stripping broken tactics helps sharply, and dropping old code entirely helps even more on multi-line dead ends, while reframing chat roles does nothing. Closing the remaining gap requires training the repair policy directly against the Lean 4 kernel with process-level rewards ([Kim & Yun, 2026](https://arxiv.org/abs/2606.20068)) on disjoint validation failures, which is the natural next experiment.
+
+## References
+
+1. Ken Tsui (2025). *Self-Correction Bench: Uncovering and Addressing the Self-Correction Blind Spot in Large Language Models.* [arXiv:2507.02778](https://arxiv.org/abs/2507.02778).
+2. Minsu Kim and Se-Young Yun (2026). *Process-Verified Reinforcement Learning for Theorem Proving via Lean.* [arXiv:2606.20068](https://arxiv.org/abs/2606.20068).
+3. Azim Ospanov, Farzan Farnia, and Roozbeh Yousefzadeh (2025). *APOLLO: Automated LLM and Lean Collaboration for Advanced Formal Reasoning.* NeurIPS 2025. [arXiv:2505.05758](https://arxiv.org/abs/2505.05758).
+4. Yong Lin et al. (2025). *Goedel-Prover-V2: Scaling Formal Theorem Proving with Scaffolded Data Synthesis and Self-Correction.* [arXiv:2508.03613](https://arxiv.org/abs/2508.03613).
+5. Kunhao Zheng, Jesse Michael Han, and Stanislas Polu (2022). *miniF2F: a cross-system benchmark for formal Olympiad-level mathematics.* ICLR 2022. [arXiv:2109.00110](https://arxiv.org/abs/2109.00110).
