@@ -9,15 +9,15 @@ readingTime: "4 min"
 draft: false
 ---
 
-In [the previous note](/articles/merging-qlora-rl-models/), merging a 102 MB QLoRA RL adapter into the 29.5 GB BF16 `Qwen3-14B` weights and quantising back to 4-bit rescued test accuracy from `2.6%` to `75.1%`. The mechanism was purely geometric: continuous BF16 weights sit unevenly across each 4-bit rounding bin and act as natural dithering.
+In [the previous note](/articles/merging-qlora-rl-models/), merging a 102 MB [QLoRA](https://arxiv.org/abs/2305.14314) RL adapter into the 29.5 GB BF16 `Qwen3-14B` weights and quantising back to 4-bit rescued test accuracy from `2.6%` to `75.1%`. The mechanism was purely geometric: continuous BF16 weights sit unevenly across each 4-bit rounding bin and act as natural dithering.
 
-Pulling down 30 GB of BF16 weights just to supply random sub-bin remainders for a 102 MB adapter felt backwards. If dithering is all BF16 was contributing, explicit stochastic rounding directly on the 4-bit integer grid should do the same job in seconds with zero BF16 weights.
+Pulling down 30 GB of BF16 weights just to supply random sub-bin remainders for a 102 MB adapter felt backwards. If dithering is all BF16 was contributing, explicit [stochastic rounding](https://arxiv.org/abs/1502.02551) directly on the 4-bit integer grid should do the same job in seconds with zero BF16 weights.
 
 ## The Control That Confirmed the Dead Zone
 
 Before trying stochastic rounding, I checked one loose end from the previous run: standard `4-bit → 4-bit` merging refits `(scales, biases)` per group, shifting the base weights by `3.4%` even at $\Delta W = 0$. What happens if you keep the base checkpoint's `(scales, biases)` completely frozen, add $\Delta W / s_g$ directly in integer grid units `{0..15}`, and round to nearest?
 
-It didn't help—it wiped the model out even more completely. Across all 112 LoRA layers, only `0.00004%` of integers flipped (4 in 10 million), `0.00%` of the update survived, and held-out test `pass@1` dropped to **`0.1%`** (`pass@16 = 1.6%`, `24m 30s`). Even the `2.6%` under standard 4-bit requantisation had just been accidental dithering from scale-refit jitter.
+It didn't help; it wiped the model out even more completely. Across all 112 LoRA layers, only `0.00004%` of integers flipped (4 in 10 million), `0.00%` of the update survived, and held-out test `pass@1` dropped to **`0.1%`** (`pass@16 = 1.6%`, `24m 30s`). Even the `2.6%` under standard 4-bit requantisation had just been accidental dithering from scale-refit jitter.
 
 ## Fixed-Grid Stochastic Rounding in MLX
 
@@ -55,7 +55,7 @@ def merge_4bit_stochastic(mod, rng_key: mx.array) -> tuple[nn.QuantizedLinear, f
     return merged, float(mx.mean(q_new != q).item())
 ```
 
-Every unadapted layer, every group scale and bias, and `97.82%` of the integers inside the 112 LoRA layers stay bit-for-bit identical. Merging all 112 layers of `Qwen3-14B-4bit` takes under two seconds on an M4 Pro. Weight-space projection across all 112 layers kept `97.8%` of the combined update and `97.9%` of the RL delta (the missing `~2.1%` is boundary clipping at `q = 0` and `q = 15`), with `4.81×` relative rounding error (`23.6×` on the RL part)—slightly tighter than `BF16 → 4-bit`'s `5.12×`.
+Every unadapted layer, every group scale and bias, and `97.82%` of the integers inside the 112 LoRA layers stay bit-for-bit identical. Merging all 112 layers of `Qwen3-14B-4bit` takes under two seconds on an M4 Pro. Weight-space projection across all 112 layers kept `97.8%` of the combined update and `97.9%` of the RL delta (the missing `~2.1%` is boundary clipping at `q = 0` and `q = 15`), with `4.81×` relative rounding error (`23.6×` on the RL part), slightly tighter than `BF16 → 4-bit`'s `5.12×`.
 
 ## Held-Out Test Results (`n = 16`, `1,024` Runs per Condition)
 
@@ -63,17 +63,17 @@ Evaluated on the same 8 PDE test split (16 sampled solvers × 8 hidden cases, `t
 
 | Adapter | Merge Method | BF16 Base? | Weights Flipped | Update Kept (`all` / `RL`) | Valid | `pass@1` (`<= 1%`) | `pass@1` (`<= 0.1%`) | Wall Time |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| SFT | Unfused BF16 LoRA (`+102 MB`) | No | — | `100%` | `64.4%` | `52.8%` | `42.2%` | `25m 15s` |
-| SFT | `BF16 → 4-bit` (previous note) | Yes (`30 GB`) | — | `99.7%` | `62.6%` | `45.7%` | `34.8%` | `28m 49s` |
+| SFT | Unfused BF16 LoRA (`+102 MB`) | No | - | `100%` | `64.4%` | `52.8%` | `42.2%` | `25m 15s` |
+| SFT | `BF16 → 4-bit` (previous note) | Yes (`30 GB`) | - | `99.7%` | `62.6%` | `45.7%` | `34.8%` | `28m 49s` |
 | SFT | Fixed-grid stochastic `4-bit` (`seed=2026`) | **No** | `2.18%` | `97.8%` | `56.9%` | **`44.0%`** | `34.5%` | `26m 08s` |
-| SFT + RL | Unfused BF16 LoRA (`+102 MB`) | No | — | `100% / 100%` | `78.0%` | **`69.9%`** | `56.2%` | `23m 16s` |
-| SFT + RL | Requantise `4-bit → 4-bit` | No | — | `16.9% / 15.8%` | `24.2%` | `2.6%` | `1.9%` | `19m 22s` |
+| SFT + RL | Unfused BF16 LoRA (`+102 MB`) | No | - | `100% / 100%` | `78.0%` | **`69.9%`** | `56.2%` | `23m 16s` |
+| SFT + RL | Requantise `4-bit → 4-bit` | No | - | `16.9% / 15.8%` | `24.2%` | `2.6%` | `1.9%` | `19m 22s` |
 | SFT + RL | Fixed-grid nearest `4-bit` *(control)* | No | `0.00004%` | `0.0% / 0.01%` | `25.6%` | **`0.1%`** | `0.0%` | `24m 30s` |
-| SFT + RL | `BF16 → 4-bit` (previous note) | Yes (`30 GB`) | — | `99.7% / 99.6%` | `80.2%` | **`75.1%`** | `59.1%` | `19m 50s` |
+| SFT + RL | `BF16 → 4-bit` (previous note) | Yes (`30 GB`) | - | `99.7% / 99.6%` | `80.2%` | **`75.1%`** | `59.1%` | `19m 50s` |
 | SFT + RL | Fixed-grid stochastic `4-bit` (`seed=2026`) | **No** | **`2.18%`** | **`97.8% / 97.9%`** | **`78.3%`** | **`75.3%`** | **`60.3%`** | `23m 37s` |
 | SFT + RL | Fixed-grid stochastic `4-bit` (`seed=2027`) | **No** | **`2.18%`** | `97.8% / 97.9%` | `73.6%` | **`64.5%`** | `53.5%` | `25m 40s` |
 
-Across the two independent rounding seeds, SFT+RL averaged **`69.9%`** `pass@1` (`56.9%` strict `<= 0.1%`)—right on top of the unfused BF16 adapter (`69.9%` / `56.2%`). Under the same `seed=2026` merge, SFT alone scored `44.0%` while SFT+RL reached `75.3%`, confirming the RL lift survives without touching BF16 weights.
+Across the two independent rounding seeds, SFT+RL averaged **`69.9%`** `pass@1` (`56.9%` strict `<= 0.1%`), right on top of the unfused BF16 adapter (`69.9%` / `56.2%`). Under the same `seed=2026` merge, SFT alone scored `44.0%` while SFT+RL reached `75.3%`, confirming the RL lift survives without touching BF16 weights.
 
 <figure>
 <svg viewBox="0 0 640 318" width="640" height="318" role="img" aria-label="Per-PDE pass@1 comparing fixed-grid nearest rounding against two stochastic rounding seeds" xmlns="http://www.w3.org/2000/svg">
@@ -100,7 +100,7 @@ Across the two independent rounding seeds, SFT+RL averaged **`69.9%`** `pass@1` 
   <text x="504.0" y="282" text-anchor="middle" class="ax">75%</text>
   <line x1="616.0" y1="42" x2="616.0" y2="266" stroke="#dcd7ca" stroke-width="1" stroke-dasharray="2,3"/>
   <text x="616.0" y="282" text-anchor="middle" class="ax">100%</text>
-  <text x="392.0" y="300" text-anchor="middle" class="ax">pass@1 at nRMSE ≤ 1% — connecting bar shows seed-to-seed spread</text>
+  <text x="392.0" y="300" text-anchor="middle" class="ax">pass@1 at nRMSE ≤ 1% (connecting bar shows seed-to-seed spread)</text>
   <line x1="168" y1="56" x2="616" y2="56" stroke="#e7e3d7" stroke-width="1"/>
   <text x="158" y="60" text-anchor="end" class="lbl">1D advection</text>
   <line x1="560.0" y1="56" x2="605.5" y2="56" stroke="#244e45" stroke-width="2.2" opacity="0.45"/>
@@ -172,6 +172,12 @@ ValueError: operands could not be broadcast together with shapes (62,) (61,)
 ValueError: scipy sparse array classes do not support instantiation from a scalar
 ```
 
-Stochastic rounding permanently freezes one `4.8×` (`23.6×` on the RL part) zero-mean noise draw into the weights. Even when the layer-wide projection is `97.8%` unbiased, a particular draw can nudge logit margins near a fragile token boundary—like slicing `62` vs `61` interior nodes—one way on one equation and the opposite way on another.
+Stochastic rounding permanently freezes one `4.8×` (`23.6×` on the RL part) zero-mean noise draw into the weights. Even when the layer-wide projection is `97.8%` unbiased, a particular draw can nudge logit margins near a fragile token boundary (like slicing `62` vs `61` interior nodes) one way on one equation and the opposite way on another.
 
-Practically, because the merge runs in under two seconds and touches zero BF16 weights, sampling 2–3 seeds and picking the best draw on a small validation set is cheap. Whether error-diffusion across columns (or an activation-weighted rounding objective like GPTQ applied only to the `2.2%` boundary weights) can eliminate that seed spread without a validation pass is still open.
+Practically, because the merge runs in under two seconds and touches zero BF16 weights, sampling 2–3 seeds and picking the best draw on a small validation set is cheap. Whether error-diffusion across columns (or an activation-weighted rounding objective like [GPTQ](https://arxiv.org/abs/2210.17323) applied only to the `2.2%` boundary weights) can eliminate that seed spread without a validation pass is still open.
+
+## References
+
+1. Suyog Gupta, Ankur Agrawal, Kailash Gopalakrishnan, and Pritish Narayanan (2015). *Deep Learning with Limited Numerical Precision.* ICML 2015. [arXiv:1502.02551](https://arxiv.org/abs/1502.02551).
+2. Elias Frantar, Saleh Ashkboos, Torsten Hoefler, and Dan Alistarh (2023). *GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers.* ICLR 2023. [arXiv:2210.17323](https://arxiv.org/abs/2210.17323).
+3. Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, and Luke Zettlemoyer (2023). *QLoRA: Efficient Finetuning of Quantized LLMs.* NeurIPS 2023. [arXiv:2305.14314](https://arxiv.org/abs/2305.14314).

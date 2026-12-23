@@ -9,9 +9,9 @@ readingTime: "4 min"
 draft: false
 ---
 
-While post-training `Qwen3-14B` (`mlx-community/Qwen3-14B-4bit`, affine `group_size=64`) with verifiable physics rewards on an Apple M4 Pro (48 GB, macOS 26.1, `mlx 0.32.5`, `mlx-lm 0.32.2`), I hit an unexpected wall when trying to export a single merged checkpoint.
+While post-training [`Qwen3-14B`](https://arxiv.org/abs/2505.09388) (`mlx-community/Qwen3-14B-4bit`, affine `group_size=64`) with verifiable physics rewards on an Apple M4 Pro (48 GB, macOS 26.1, `mlx 0.32.5`, `mlx-lm 0.32.2`), I hit an unexpected wall when trying to export a single merged checkpoint.
 
-The setup followed [RLVP](https://arxiv.org/abs/2607.10474): a BF16 LoRA adapter (`rank=32`, top 16 transformer layers, `112` linear modules, `102 MB` on disk) trained first with supervised fine-tuning (`sft-adapter-v2`) and then 80 steps of on-policy GRPO (4.9 hours) to write NumPy/SciPy solvers for 8 partial differential equations—1D advection, Burgers, 1D/2D reaction–diffusion, diffusion–sorption, 2D Darcy flow, shallow water, and 2D incompressible Navier–Stokes. Each generated program runs in an isolated subprocess and passes if its range-normalised RMSE against a verified reference is `<= 1%`.
+The setup followed [RLVP](https://arxiv.org/abs/2607.10474): a BF16 [QLoRA](https://arxiv.org/abs/2305.14314) adapter (`rank=32`, top 16 transformer layers, `112` linear modules, `102 MB` on disk) trained first with supervised fine-tuning (`sft-adapter-v2`) and then 80 steps of on-policy [GRPO](https://arxiv.org/abs/2402.03300) (4.9 hours) to write NumPy/SciPy solvers for 8 partial differential equations from [PDEBench](https://arxiv.org/abs/2210.07182): 1D advection, Burgers, 1D/2D reaction–diffusion, diffusion–sorption, 2D Darcy flow, shallow water, and 2D incompressible Navier–Stokes. Each generated program runs in an isolated subprocess and passes if its range-normalised RMSE against a verified reference is `<= 1%`.
 
 Untuned `Qwen3-14B-4bit` scored `0%` on validation. After SFT and RL, the unfused adapter reached `69.9%` `pass@1` on a held-out test split (8 PDEs × 16 sampled solvers × 8 hidden cases = `1,024` sandbox runs per condition, `temperature=0.7`, `max_tokens=2048`; roughly 19–29 minutes per full pass).
 
@@ -19,13 +19,13 @@ Then I merged the adapter back into the 4-bit base weights (`4-bit + LoRA → 4-
 
 ## First Assumption, and Why It Broke
 
-My first guess was straightforward: RL barely moves weights, so 4-bit rounding must have wiped the RL signal out. Measuring the adapter norm across all 112 layers seemed to confirm it—the combined SFT+RL delta had a relative Frobenius norm of `0.92%` against the base weights, the RL portion alone was `4.2%` of that (`~0.04%` of base norm), and only `4.18 × 10⁻⁷` of weights moved by half a 4-bit step or more. After merging back to 4 bits, only `16.9%` of the update (`15.8%` of the RL part) remained in projection.
+My first guess was straightforward: RL barely moves weights, so 4-bit rounding must have wiped the RL signal out. Measuring the adapter norm across all 112 layers seemed to confirm it: the combined SFT+RL delta had a relative Frobenius norm of `0.92%` against the base weights, the RL portion alone was `4.2%` of that (`~0.04%` of base norm), and only `4.18 × 10⁻⁷` of weights moved by half a 4-bit step or more. After merging back to 4 bits, only `16.9%` of the update (`15.8%` of the RL part) remained in projection.
 
-Then a 3-line sanity check complicated the story. Re-quantising `mlx-community/Qwen3-14B-4bit` with **no adapter at all** ($\Delta W = 0$) moved the weights by `3.43%` relative norm—`3.74×` larger than the entire SFT+RL update—whereas a second re-quantisation pass drifted `0.0%`. I wasn't measuring clean 4-bit rounding; I was measuring double-quantisation on a pre-quantised grid.
+Then a 3-line sanity check complicated the story. Re-quantising `mlx-community/Qwen3-14B-4bit` with **no adapter at all** ($\Delta W = 0$) moved the weights by `3.43%` relative norm (`3.74×` larger than the entire SFT+RL update), whereas a second re-quantisation pass drifted `0.0%`. I wasn't measuring clean 4-bit rounding; I was measuring double-quantisation on a pre-quantised grid.
 
-To isolate single-pass quantisation, I downloaded the 29.5 GB BF16 `Qwen/Qwen3-14B` weights, fused the exact same 102 MB LoRA adapter in BF16 layer-by-layer, and quantised the full model (`282` layers) once to 4-bit—and, expecting it to be strictly better, also to 8-bit.
+To isolate single-pass quantisation, I downloaded the 29.5 GB BF16 `Qwen/Qwen3-14B` weights, fused the exact same 102 MB LoRA adapter in BF16 layer-by-layer, and quantised the full model (`282` layers) once to 4-bit, and also to 8-bit expecting it to be strictly better.
 
-The 4-bit run came back at **`75.1%` `pass@1`**. The 8-bit run—more bits, same adapter—crashed to **`24.6%`**:
+The 4-bit run came back at **`75.1%` `pass@1`**. The 8-bit run (more bits, same adapter) crashed to **`24.6%`**:
 
 ```text
 Applied quantised merge: bits=8 scope=all lora_layers=112 total_quantised=282
@@ -152,11 +152,19 @@ Checking layer 24's `q_proj` directly against the downloaded BF16 weights explai
 
 Two separate effects were crossing each other:
 
-- **Dead zone vs. natural dithering.** On a pre-quantised 4-bit base, every weight sits at the exact centre of its rounding bin, so a sub-step update $|\Delta w| \ll s/2$ snaps right back (`16.9%` kept). Continuous BF16 weights have roughly uniform fractional remainders inside $[-s/2, s/2]$. Adding $\Delta w$ flips a fraction $|\Delta w|/s$ of weights across a bin boundary by $\pm s$, making the expected change unbiased: $\mathbb{E}[Q_4(w + \Delta w) - Q_4(w)] = \Delta w$. Across all 112 layers, `99.7%` of the combined update and `99.6%` of the tiny RL delta survive in projection—even though per-weight rounding noise is `25.1×` larger than the RL delta, it is zero-mean and cancels across `d = 5120` dot products. Under `BF16 → 4-bit`, the full RL gain over SFT survives (`45.7% → 75.1%`).
-- **Base-precision co-adaptation.** Why did `BF16 → 8-bit` (`99.99%` update kept) score three times worse than `BF16 → 4-bit`? Because `Q_4(BF16)` lands within `0.34%` of the 4-bit base the adapter trained on, while `Q_8(BF16)` sits `9.38%` away—more than `10×` the norm of the entire LoRA update. The QLoRA adapter had co-adapted to the 4-bit base's quantisation residuals; moving it onto a higher-precision base broke that alignment. Upcasting *only* the 112 fused LoRA layers on the 4-bit base (`4-bit → 8-bit`) kept the base shift to `0.4%` and retained `73.9%`.
+- **Dead zone vs. natural dithering.** On a pre-quantised 4-bit base, every weight sits at the exact centre of its rounding bin, so a sub-step update $|\Delta w| \ll s/2$ snaps right back (`16.9%` kept). Continuous BF16 weights have roughly uniform fractional remainders inside $[-s/2, s/2]$. Adding $\Delta w$ flips a fraction $|\Delta w|/s$ of weights across a bin boundary by $\pm s$, making the expected change unbiased: $\mathbb{E}[Q_4(w + \Delta w) - Q_4(w)] = \Delta w$. Across all 112 layers, `99.7%` of the combined update and `99.6%` of the tiny RL delta survive in projection. Even though per-weight rounding noise is `25.1×` larger than the RL delta, it is zero-mean and cancels across `d = 5120` dot products. Under `BF16 → 4-bit`, the full RL gain over SFT survives (`45.7% → 75.1%`).
+- **Base-precision co-adaptation.** Why did `BF16 → 8-bit` (`99.99%` update kept) score three times worse than `BF16 → 4-bit`? Because `Q_4(BF16)` lands within `0.34%` of the 4-bit base the adapter trained on, while `Q_8(BF16)` sits `9.38%` away, more than `10×` the norm of the entire LoRA update. The QLoRA adapter had co-adapted to the 4-bit base's quantisation residuals; moving it onto a higher-precision base broke that alignment. Upcasting *only* the 112 fused LoRA layers on the 4-bit base (`4-bit → 8-bit`) kept the base shift to `0.4%` and retained `73.9%`.
 
 ## Open Questions
 
 If you train a 4-bit QLoRA RL model, fusing straight back onto the 4-bit weights (`2.6%`) and exporting into a higher-precision BF16/8-bit base (`24.6%`) both fail silently. Merging into BF16 and quantising *back* to 4-bit (`75.1%`), upcasting only the merged LoRA layers (`73.9%`), or serving the `102 MB` adapter unfused (`69.9%`) all work.
 
-Two things remain open here. First, all `8,192` runs above are on in-distribution PDE families; I haven't yet checked whether out-of-distribution generalisation is more brittle under `25×` zero-mean dithering noise. Second, downloading a 29.5 GB BF16 checkpoint just to merge a 102 MB adapter felt wasteful—which led directly to [testing explicit stochastic rounding on the 4-bit grid itself](/articles/stochastic-rounding-qlora-merge/).
+Two things remain open here. First, all `8,192` runs above are on in-distribution PDE families; I haven't yet checked whether out-of-distribution generalisation is more brittle under `25×` zero-mean dithering noise. Second, downloading a 29.5 GB BF16 checkpoint just to merge a 102 MB adapter felt wasteful, which led directly to [testing explicit stochastic rounding on the 4-bit grid itself](/articles/stochastic-rounding-qlora-merge/).
+
+## References
+
+1. Pengfei Cai, Utkarsh, Alan Edelman, Christopher Vincent Rackauckas, and Rafael Gomez-Bombarelli (2026). *Reinforcement Learning with Verifiable Physics: Post-training LLMs with Continuous Rewards.* [arXiv:2607.10474](https://arxiv.org/abs/2607.10474).
+2. Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, and Luke Zettlemoyer (2023). *QLoRA: Efficient Finetuning of Quantized LLMs.* NeurIPS 2023. [arXiv:2305.14314](https://arxiv.org/abs/2305.14314).
+3. Zhihong Shao, Peiyi Wang, Qihao Zhu, et al. (2024). *DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.* [arXiv:2402.03300](https://arxiv.org/abs/2402.03300).
+4. Makoto Takamoto, Timothy Praditia, Raphael Leiteritz, et al. (2022). *PDEBench: An Extensive Benchmark for Scientific Machine Learning.* NeurIPS 2022. [arXiv:2210.07182](https://arxiv.org/abs/2210.07182).
+5. Qwen Team (2025). *Qwen3 Technical Report.* [arXiv:2505.09388](https://arxiv.org/abs/2505.09388).

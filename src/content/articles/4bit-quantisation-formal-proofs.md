@@ -1,5 +1,5 @@
 ---
-title: "Does 4-Bit Quantisation Break Formal Proofs — Or Beat BF16 Per Minute?"
+title: "Does 4-Bit Quantisation Break Formal Proofs, or Beat BF16 Per Minute?"
 description: "Across 9,760 Lean 4.9.0 kernel-verified proofs on miniF2F-test, FP8 is lossless and beats BF16 at every wall-clock budget, while NVFP4, MXFP4, and Hadamard-rotated MXFP4 drop 3.1–5.2 points on pass@1 and never beat FP8 per minute."
 author: "Vipul Vaibhaw"
 pubDate: 2026-12-22
@@ -9,17 +9,17 @@ readingTime: "4 min"
 draft: false
 ---
 
-Formal theorem proving is an unforgiving test of low-precision inference. Unlike open-ended prose—where a slightly degraded logit distribution still reads fluently—a single wrong tactic or dropped hypothesis makes the Lean 4 kernel reject the entire proof. Yet theorem proving is also a test-time search problem: if a 4-bit model runs faster and frees GPU memory for a larger KV cache, extra proof attempts per minute might still win on wall-clock time even at lower per-sample accuracy.
+Formal theorem proving is an unforgiving test of low-precision inference. Unlike open-ended prose, where a slightly degraded logit distribution still reads fluently, a single wrong tactic or dropped hypothesis makes the Lean 4 kernel reject the entire proof. Yet theorem proving is also a test-time search problem: if a 4-bit model runs faster and frees GPU memory for a larger KV cache, extra proof attempts per minute might still win on wall-clock time even at lower per-sample accuracy.
 
-To test both halves of that trade-off without calibration or fine-tuning confounds, I evaluated **`Goedel-LM/Goedel-Prover-V2-8B`** (`Qwen3ForCausalLM`, `15.27 GiB` in BF16) across five precisions quantised online from the exact same BF16 checkpoint on a single 33 GB Hopper GPU (`vLLM 0.35.0`, FlashAttention 3):
+To test both halves of that trade-off without calibration or fine-tuning confounds, I evaluated **[`Goedel-LM/Goedel-Prover-V2-8B`](https://arxiv.org/abs/2508.03613)** (`Qwen3ForCausalLM`, `15.27 GiB` in BF16) across five precisions quantised online from the exact same BF16 checkpoint on a single 33 GB Hopper GPU (`vLLM 0.35.0`, FlashAttention 3):
 
-1. **`BF16`** — unquantised 16-bit baseline (`15.27 GiB` weights).
-2. **`FP8`** — 8-bit W8A8 per-tensor static weights with dynamic FP8 activations (`9.06 GiB`, CUTLASS FP8 Tensor Cores).
-3. **`NVFP4`** — 4-bit W4A16 weight-only FP4 with block-16 FP8 scales and BF16 activations (`6.84 GiB`).
-4. **`MXFP4`** — 4-bit FP4 with block-32 E8M0 shared exponents and dynamic FP8 activations (`5.79 GiB`).
-5. **`MXFP4-H32`** — `MXFP4` plus a 32-wide online orthonormal Hadamard rotation (`6.32 GiB`), testing whether outlier spreading rescues 4-bit reasoning.
+1. **`BF16`**: unquantised 16-bit baseline (`15.27 GiB` weights).
+2. **`FP8`**: 8-bit W8A8 per-tensor static weights with dynamic FP8 activations (`9.06 GiB`, CUTLASS FP8 Tensor Cores).
+3. **`NVFP4`**: 4-bit W4A16 weight-only FP4 with block-16 FP8 scales and BF16 activations (`6.84 GiB`).
+4. **`MXFP4`**: 4-bit [Microscaling FP4](https://arxiv.org/abs/2310.10537) with block-32 E8M0 shared exponents and dynamic FP8 activations (`5.79 GiB`).
+5. **`MXFP4-H32`**: `MXFP4` plus a 32-wide online orthonormal Hadamard rotation (`6.32 GiB`), testing whether [QuaRot](https://arxiv.org/abs/2404.00456)-style outlier spreading rescues 4-bit reasoning.
 
-Every precision ran all **244 canonical `miniF2F-test`** theorems at `n = 8` samples (`temperature = 0.6`, `top_p = 0.95`, `max_tokens = 4096`, `seed = 2026`)—`1,952` proofs per precision, **`9,760` proofs (`27.62M` generated tokens)** in total. Each completion was audited strictly after `</think>` against the real **Lean 4.9.0 + Mathlib v4.9.0** kernel with static bans on `sorry`/`admit`/`axiom`/`native_decide`, exact theorem-header matching, and `#print axioms` verification allowing only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every precision ran all **244 canonical [`miniF2F-test`](https://arxiv.org/abs/2109.00110)** theorems at `n = 8` samples (`temperature = 0.6`, `top_p = 0.95`, `max_tokens = 4096`, `seed = 2026`), giving `1,952` proofs per precision and **`9,760` proofs (`27.62M` generated tokens)** in total. Each completion was audited strictly after `</think>` against the real **Lean 4.9.0 + Mathlib v4.9.0** kernel with static bans on `sorry`/`admit`/`axiom`/`native_decide`, exact theorem-header matching, and `#print axioms` verification allowing only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The short answer: **4-bit does not collapse formal proving, but it drops a clean `3.1–5.2 pp` on `pass@1` and loses to `FP8` at every fixed wall-clock budget. `FP8` is the clear winner per minute.**
 
@@ -37,8 +37,8 @@ The short answer: **4-bit does not collapse formal proving, but it drops a clean
 
 Three things stand out immediately:
 
-1. **`FP8` is statistically indistinguishable from `BF16`—and beats `BF16` at every time budget from `3s` to `30s`.** Cutting weights from `15.27 GiB` to `9.06 GiB` expands KV-cache capacity by ~`40%` and unlocks native Hopper FP8 Tensor Cores, lifting throughput `1.31×` (`1.24×` end-to-end after Lean verification). In empirical iso-wall-clock curves (200 random attempt-order permutations per theorem), `FP8` leads `BF16` by **`+4.1 pp` at `3s`** (`40.8%` vs `36.7%`), **`+3.3 pp` at `5s`** (`52.3%` vs `49.0%`), **`+3.2 pp` at `10s`** (`62.6%` vs `59.4%`), and **`+3.0 pp` at `15s`** (`66.4%` vs `63.4%`). Only once all 8 samples finish (`45s+`) does `BF16` edge ahead by three theorems (`174` vs `171`, `p = 0.605`).
-2. **4-bit cannot buy back its accuracy loss with throughput on Hopper.** Because Hopper lacks native FP4 Tensor Cores, weight-only `NVFP4` dequantises to BF16 and runs *slower* than `FP8` (`1,116` vs `1,335 tok/s`). `MXFP4` feeds FP8 Tensor Cores and reaches `1,405.5 tok/s` (`1.38×` over BF16), yet that is only `1.05×` faster than `FP8`. Add a fixed `~0.6s/attempt` Lean verification cost (Amdahl's Law) and slightly longer 4-bit chains of thought (`2,849` vs `2,773` mean tokens), and `MXFP4` edges `BF16` only at `3–5s` (`39.9%` vs `36.7%`, `49.8%` vs `49.0%`), falls behind `BF16` from `8s` onward (`55.6%` vs `56.6%`), and trails `FP8` everywhere. On Blackwell hardware with native FP4 Tensor Cores, a `~2×` decode speedup could push `MXFP4` past `BF16` at short budgets—though Lean verification latency still caps the end-to-end gain.
+1. **`FP8` is statistically indistinguishable from `BF16`, and beats `BF16` at every time budget from `3s` to `30s`.** Cutting weights from `15.27 GiB` to `9.06 GiB` expands KV-cache capacity by ~`40%` and unlocks native Hopper FP8 Tensor Cores, lifting throughput `1.31×` (`1.24×` end-to-end after Lean verification). In empirical iso-wall-clock curves (200 random attempt-order permutations per theorem), `FP8` leads `BF16` by **`+4.1 pp` at `3s`** (`40.8%` vs `36.7%`), **`+3.3 pp` at `5s`** (`52.3%` vs `49.0%`), **`+3.2 pp` at `10s`** (`62.6%` vs `59.4%`), and **`+3.0 pp` at `15s`** (`66.4%` vs `63.4%`). Only once all 8 samples finish (`45s+`) does `BF16` edge ahead by three theorems (`174` vs `171`, `p = 0.605`).
+2. **4-bit cannot buy back its accuracy loss with throughput on Hopper.** Because Hopper lacks native FP4 Tensor Cores, weight-only `NVFP4` dequantises to BF16 and runs *slower* than `FP8` (`1,116` vs `1,335 tok/s`). `MXFP4` feeds FP8 Tensor Cores and reaches `1,405.5 tok/s` (`1.38×` over BF16), yet that is only `1.05×` faster than `FP8`. Add a fixed `~0.6s/attempt` Lean verification cost (Amdahl's Law) and slightly longer 4-bit chains of thought (`2,849` vs `2,773` mean tokens), and `MXFP4` edges `BF16` only at `3–5s` (`39.9%` vs `36.7%`, `49.8%` vs `49.0%`), falls behind `BF16` from `8s` onward (`55.6%` vs `56.6%`), and trails `FP8` everywhere. On Blackwell hardware with native FP4 Tensor Cores, a `~2×` decode speedup could push `MXFP4` past `BF16` at short budgets, though Lean verification latency still caps the end-to-end gain.
 3. **Online Hadamard rotation (`MXFP4-H32`) hurt instead of helping.** Compared to plain `MXFP4`, adding a 32-wide Hadamard transform dropped `pass@1` another `1.74 pp` (`48.57% → 46.82%`, `p = 0.091`), cut throughput by `9%` (`1,405.5 → 1,277.9 tok/s`), and pushed `4,096`-token truncation up from `27.9%` to `31.7%`.
 
 <figure>
@@ -169,10 +169,17 @@ A common intuition is that 4-bit quantisation breaks formal code by corrupting s
 
 That mechanism explains the difficulty cliff in Figure 1B. Grouping theorems by their **pooled** solve rate across all `40` attempts (`5` precisions × `8` samples) to avoid regression-to-the-mean:
 
-- **Easy (`31–40/40`, `n = 98`):** `BF16` (`94.6%`), `FP8` (`94.3%`), `NVFP4` (`93.1%`), and `MXFP4` (`94.3%`) are nearly tied—and every precision proves `98/98`.
+- **Easy (`31–40/40`, `n = 98`):** `BF16` (`94.6%`), `FP8` (`94.3%`), `NVFP4` (`93.1%`), and `MXFP4` (`94.3%`) are nearly tied, and every precision proves `98/98`.
 - **Medium (`11–30/40`, `n = 49`):** `BF16` (`59.9%`) and `FP8` (`57.1%`) pull cleanly away from `NVFP4` (`50.5%`), `MXFP4` (`47.4%`), and `MXFP4-H32` (`44.6%`).
 - **Hard (`1–10/40`, `n = 35`):** `BF16` proves `27/35` and `FP8` proves `25/35`, while `NVFP4` (`15/35`), `MXFP4` (`18/35`), and `MXFP4-H32` (`17/35`) lose roughly a third to nearly half of the hardest solvable theorems. The same split appears by exogenous competition tier: `MATH-D` (`n = 130`) drops `2.0–3.1 pp` under `NVFP4`/`MXFP4`, while `AMC 12` (`n = 45`) drops ~`8 pp` (`28.6% → 20.6%–20.8%`).
 
 ## Practical Takeaway
 
-If you are running an 8B formal prover under a wall-clock budget, **run `FP8`, not `BF16` and not 4-bit**. `FP8` preserves `BF16`'s reasoning depth on medium and hard theorems (`-0.05 pp` `pass@1`), cuts weight memory by `41%`, and solves more theorems per minute at every budget up to `30s`. Save 4-bit (`MXFP4` or `NVFP4`) strictly for when VRAM is the hard constraint—accepting that the cost is not malformed Lean syntax, but `3–5 pp` of extra meandering and abandoned proofs on the hardest problems.
+If you are running an 8B formal prover under a wall-clock budget, **run `FP8`, not `BF16` and not 4-bit**. `FP8` preserves `BF16`'s reasoning depth on medium and hard theorems (`-0.05 pp` `pass@1`), cuts weight memory by `41%`, and solves more theorems per minute at every budget up to `30s`. Save 4-bit (`MXFP4` or `NVFP4`) strictly for when VRAM is the hard constraint, accepting that the cost is not malformed Lean syntax, but `3–5 pp` of extra meandering and abandoned proofs on the hardest problems.
+
+## References
+
+1. Yong Lin, Shange Tang, Bohan Lyu, et al. (2025). *Goedel-Prover-V2: Scaling Formal Theorem Proving with Scaffolded Data Synthesis and Self-Correction.* [arXiv:2508.03613](https://arxiv.org/abs/2508.03613).
+2. Kunhao Zheng, Jesse Michael Han, and Stanislas Polu (2022). *miniF2F: a cross-system benchmark for formal Olympiad-level mathematics.* ICLR 2022. [arXiv:2109.00110](https://arxiv.org/abs/2109.00110).
+3. Bita Darvish Rouhani, Ritchie Zhao, Ankit More, et al. (2023). *Microscaling Data Formats for Deep Learning.* [arXiv:2310.10537](https://arxiv.org/abs/2310.10537).
+4. Saleh Ashkboos, Amirkeivan Mohtashami, Maximilian L. Croci, et al. (2024). *QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs.* NeurIPS 2024. [arXiv:2404.00456](https://arxiv.org/abs/2404.00456).
