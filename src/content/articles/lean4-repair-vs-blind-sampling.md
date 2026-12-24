@@ -17,11 +17,11 @@ In [the previous note](/articles/4bit-quantisation-formal-proofs/), running **[`
 
 The obvious next move was a closed-loop compiler-feedback engine: feed the failed proof and exact Lean 4.9.0 error message back to the prover, stop early as soon as a theorem passes, and reallocate compute from solved easy proofs to hard ones (trading parallel sampling for sequential revision under a fixed compute budget, as analyzed in [Snell et al., 2025](https://arxiv.org/abs/2408.03314)). On a 12-theorem pilot, that loop repaired `3` of `4` failed theorems in two rounds (`8/12 → 11/12`).
 
-Then I ran the controlled full-benchmark ablation on all `244` theorems, and **zero-shot compiler-feedback repair lost decisively to blind sampling at both `4K` and `8K` token budgets.**
+Running the controlled full-benchmark ablation on all `244` theorems reversed that pilot result: **zero-shot compiler-feedback repair lost decisively to blind sampling at both `4K` and `8K` token budgets.**
 
 ## The 2×2 Test (`244` `miniF2F-test` Theorems, `FP8`)
 
-Every strategy started from the exact same Round-0 `FP8` draft pool (`k = 2` samples at `4,096` tokens, `temperature = 0.6`, `top_p = 0.95`): **`145 / 244` (`59.4%`) solved in `5.4 s/theorem`, leaving `99` unsolved theorems.** On those `99` unsolved theorems, I compared five early-stopped test-time scaling policies (all verified deterministically with Lean 4.9.0, anti-cheat bans, and `#print axioms`):
+Every strategy started from the exact same Round-0 `FP8` draft pool (`k = 2` samples at `4,096` tokens, `temperature = 0.6`, `top_p = 0.95`): **`145 / 244` (`59.4%`) solved in `5.4 s/theorem`, leaving `99` unsolved theorems.** On those `99` unsolved theorems, five early-stopped test-time scaling policies were compared (all verified deterministically with Lean 4.9.0, anti-cheat bans, and `#print axioms`):
 
 1. **`Repair 4K`**: `4` rounds × `2` samples (`max_tokens = 4096`), showing numbered failed code plus cleaned Lean 4 diagnostics (including diagnostic-only Lean checks on `contains_sorry` drafts so partial proofs receive exact error lines, never marked as passed).
 2. **`Repair adaptive`**: `4` rounds × `2`: `4,096`-token compiler repair for Lean-error / `sorry` failures, escalating to `8,192`-token fresh rollouts for truncation-only theorems.
@@ -163,7 +163,7 @@ Splitting the `99` Round-0 unsolved theorems cleanly separates why `Blind 8K` wo
 
 Compiler feedback is not useless in principle: `Repair 8K` *did* uniquely solve `3` hard theorems that `Blind 8K` missed (`imo_1983_p6`, `induction_sumkexp3eqsumksq`, and `mathd_algebra_289`, all at `5,191–8,050` tokens). What failed was **zero-shot prompted repair** on a model trained primarily for fresh whole-proof generation: conditioning it on its own broken Lean script locked it into a sunk-cost proof plan instead of prompting a clean pivot.
 
-Two clear lessons follow. Practically, with an off-the-shelf prover under a fixed GPU budget, **escalate thinking depth (`4K → 8K`) with fresh early-stopped restarts before adding multi-turn compiler repair**. Research-wise, the `12`-theorem anchoring gap mirrors the self-correction blind spot documented by [Tsui (2025)](https://arxiv.org/abs/2507.02778), which I dissect further in [the follow-up memo](/articles/breaking-self-correction-blind-spot-lean4/), and points directly to training dedicated repair policies on `(theorem, failed proof, Lean 4 error)` trajectories so the model learns when to patch a tactic and when to discard a dead-end plan.
+Two clear lessons follow. Practically, with an off-the-shelf prover under a fixed GPU budget, **escalate thinking depth (`4K → 8K`) with fresh early-stopped restarts before adding multi-turn compiler repair**. Research-wise, the `12`-theorem anchoring gap mirrors the self-correction blind spot documented by [Tsui (2025)](https://arxiv.org/abs/2507.02778), examined further in [the follow-up memo](/articles/breaking-self-correction-blind-spot-lean4/), and points directly to training dedicated repair policies on `(theorem, failed proof, Lean 4 error)` trajectories so the model learns when to patch a tactic and when to discard a dead-end plan.
 
 ## References
 

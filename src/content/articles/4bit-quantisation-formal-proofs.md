@@ -15,7 +15,7 @@ draft: false
 
 Formal theorem proving is an unforgiving test of low-precision inference. Unlike open-ended prose, where a slightly degraded logit distribution still reads fluently, a single wrong tactic or dropped hypothesis makes the Lean 4 kernel reject the entire proof. Yet theorem proving is also a test-time search problem: if a 4-bit model runs faster and frees GPU memory for a larger KV cache, extra proof attempts per minute might still win on wall-clock time even at lower per-sample accuracy.
 
-To test both halves of that trade-off without calibration or fine-tuning confounds, I evaluated **[`Goedel-LM/Goedel-Prover-V2-8B`](https://arxiv.org/abs/2508.03613)** (`Qwen3ForCausalLM`, `15.27 GiB` in BF16) across five precisions quantised online from the exact same BF16 checkpoint on a single 33 GB Hopper GPU (`vLLM 0.35.0`, FlashAttention 3):
+To test both halves of that trade-off without calibration or fine-tuning confounds, **[`Goedel-LM/Goedel-Prover-V2-8B`](https://arxiv.org/abs/2508.03613)** (`Qwen3ForCausalLM`, `15.27 GiB` in BF16) was evaluated across five precisions quantised online from the exact same BF16 checkpoint on a single 33 GB Hopper GPU (`vLLM 0.35.0`, FlashAttention 3):
 
 1. **`BF16`**: unquantised 16-bit baseline (`15.27 GiB` weights).
 2. **`FP8`**: 8-bit W8A8 per-tensor static weights with dynamic FP8 activations (`9.06 GiB`, CUTLASS FP8 Tensor Cores).

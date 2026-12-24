@@ -11,7 +11,7 @@ readingTime: "4 min"
 draft: false
 ---
 
-Srinivasa Ramanujan left behind roughly 3,900 identities in his notebooks and letters with almost no proofs, leaving formal verification to Hardy and later mathematicians. To mark his birthday, I put together a clean **28-theorem Lean 4.9.0 + Mathlib v4.9.0 suite** drawn directly from Ramanujan's notebooks, *Journal of the Indian Mathematical Society* questions, and 1914–1919 papers, and ran **[`Goedel-LM/Goedel-Prover-V2-8B`](https://arxiv.org/abs/2508.03613)** in `FP8` (`Blind 8K`: up to `4` rounds × `2` samples at `max_tokens = 8192`, `temperature = 0.6`, `top_p = 0.95`, early-stopped per theorem).
+Srinivasa Ramanujan left behind roughly 3,900 identities in his notebooks and letters with almost no proofs, leaving formal verification to Hardy and later mathematicians. This memo evaluates **[`Goedel-LM/Goedel-Prover-V2-8B`](https://arxiv.org/abs/2508.03613)** in `FP8` (`Blind 8K`: up to `4` rounds × `2` samples at `max_tokens = 8192`, `temperature = 0.6`, `top_p = 0.95`, early-stopped per theorem) on a **28-theorem Lean 4.9.0 + Mathlib v4.9.0 suite** drawn directly from Ramanujan's notebooks, *Journal of the Indian Mathematical Society* questions, and 1914–1919 papers.
 
 Every completion was checked against the real Lean 4.9.0 kernel with static bans on `sorry`/`admit`/`axiom`/`native_decide`, exact theorem-header matching, and `#print axioms` verification allowing only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

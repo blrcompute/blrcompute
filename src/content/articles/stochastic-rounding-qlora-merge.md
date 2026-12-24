@@ -22,7 +22,7 @@ Pulling down 30 GB of BF16 weights just to supply random sub-bin remainders for 
 
 ## The Control That Confirmed the Dead Zone
 
-Before trying stochastic rounding, I checked one loose end from the previous run: standard `4-bit → 4-bit` merging refits `(scales, biases)` per group, shifting the base weights by `3.4%` even at $\Delta W = 0$. What happens if you keep the base checkpoint's `(scales, biases)` completely frozen, add $\Delta W / s_g$ directly in integer grid units `{0..15}`, and round to nearest?
+Before trying stochastic rounding, one loose end from the previous run was checked: standard `4-bit → 4-bit` merging refits `(scales, biases)` per group, shifting the base weights by `3.4%` even at $\Delta W = 0$. What happens if the base checkpoint's `(scales, biases)` remain completely frozen, $\Delta W / s_g$ is added directly in integer grid units `{0..15}`, and the result is rounded to nearest?
 
 It didn't help; it wiped the model out even more completely. Across all 112 LoRA layers, only `0.00004%` of integers flipped (4 in 10 million), `0.00%` of the update survived, and held-out test `pass@1` dropped to **`0.1%`** (`pass@16 = 1.6%`, `24m 30s`). Even the `2.6%` under standard 4-bit requantisation had just been accidental dithering from scale-refit jitter.
 
@@ -170,7 +170,7 @@ Across the two independent rounding seeds, SFT+RL averaged **`69.9%`** `pass@1` 
 
 ## What Still Isn't Explained: Seed Variance
 
-The `10.8 pp` gap between `seed=2026` (`75.3%`) and `seed=2027` (`64.5%`) surprised me, especially once I broke it down per equation. It was not a globally "good" seed versus a "bad" seed: `seed=2027` actually *beat* `seed=2026` on `burgers1d` (`86%` vs `64%`, zero runtime crashes), while losing `56 pp` on `diffusion_sorption1d` (`38%` vs `94%`).
+The `10.8 pp` gap between `seed=2026` (`75.3%`) and `seed=2027` (`64.5%`) stood out once broken down per equation. It was not a globally "good" seed versus a "bad" seed: `seed=2027` actually *beat* `seed=2026` on `burgers1d` (`86%` vs `64%`, zero runtime crashes), while losing `56 pp` on `diffusion_sorption1d` (`38%` vs `94%`).
 
 Checking the failing `diffusion_sorption1d` runs under `seed=2027` showed the same borderline off-by-one interior slicing bug that occasionally appeared even in the unfused model:
 
