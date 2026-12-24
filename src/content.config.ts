@@ -23,6 +23,7 @@ const articles = defineCollection({
     secondaryProgrammes: z.array(programmeIdSchema).optional(),
     featured: z.boolean().default(false),
     featuredRank: z.number().int().positive().optional(),
+    featuredCategory: z.string().optional(),
     featuredSummary: z.string().optional(),
     readingTime: z.string().optional(),
     permalink: z.string().optional(),

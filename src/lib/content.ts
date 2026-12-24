@@ -35,10 +35,10 @@ export const RESEARCH_PROGRAMMES: ResearchProgramme[] = [
   {
     id: 'scientific-computing',
     code: 'III',
-    title: 'Scientific Computing',
-    shortTitle: 'Scientific Computing',
+    title: 'Computational Science',
+    shortTitle: 'Computational Science',
     description:
-      'Exploring AI-generated numerical algorithms, mathematical guarantees, numerical stability and computational physics.',
+      'Numerical algorithms, mathematical guarantees and reliable machine learning for physical and biological systems.',
   },
 ];
 

@@ -9,8 +9,7 @@ memoNumber: "05"
 programme: formal-reasoning
 secondaryProgrammes:
   - efficient-intelligence
-featured: true
-featuredRank: 2
+featured: false
 featuredSummary: "Five matched 8K-token runs on miniF2F-test (n = 244) separate chat-role framing from in-context code anchoring. Reframing a failed proof as an external draft did not help (168/244 vs 170/244). Prefix rollback and goal-only prompts each reached 176/244; fresh Blind 8K still led at 182/244 (74.6%)."
 readingTime: "4 min"
 draft: false

@@ -26,7 +26,7 @@ const secondaryResearch = selected.slice(1);
 
 <BaseLayout
   title="BLR Compute — Independent Computing Research"
-  description="An independent research laboratory in Bengaluru studying formal proof, low-precision inference and numerical algorithms."
+  description="An independent research laboratory in Bengaluru studying formal reasoning, efficient machine learning and computational science."
   canonicalPath="/"
   shellVariant="home"
 >
@@ -41,8 +41,8 @@ const secondaryResearch = selected.slice(1);
             Research at the intersection of mathematics, computation and intelligence.
           </h1>
           <p class="hero-lead">
-            An independent research laboratory in Bengaluru studying formal proof,
-            low-precision inference and numerical algorithms.
+            An independent research laboratory in Bengaluru studying formal reasoning,
+            efficient machine learning and computational science.
           </p>
           <p class="hero-links">
             <a href="#selected">Selected research</a>
@@ -71,7 +71,7 @@ const secondaryResearch = selected.slice(1);
               <p class="entry-meta">
                 <span class="entry-id">MEMO {leadResearch.memoNumber}</span>
                 <span class="sep" aria-hidden="true">&middot;</span>
-                <span>{getProgrammeTitle(leadResearch.entry)}</span>
+                <span>{leadResearch.entry.data.featuredCategory ?? getProgrammeTitle(leadResearch.entry)}</span>
               </p>
               <h3 class="selected-lead-title">
                 <a href={getArticleUrl(leadResearch.entry)}>
@@ -102,7 +102,7 @@ const secondaryResearch = selected.slice(1);
                 <p class="entry-meta">
                   <span class="entry-id">MEMO {memoNumber}</span>
                   <span class="sep" aria-hidden="true">&middot;</span>
-                  <span>{getProgrammeTitle(entry)}</span>
+                  <span>{entry.data.featuredCategory ?? getProgrammeTitle(entry)}</span>
                 </p>
                 <h3 class="selected-secondary-title">
                   <a href={getArticleUrl(entry)}>{entry.data.title}</a>

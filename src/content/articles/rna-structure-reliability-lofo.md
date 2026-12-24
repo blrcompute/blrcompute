@@ -9,7 +9,10 @@ memoNumber: "08"
 programme: scientific-computing
 secondaryProgrammes:
   - efficient-intelligence
-featured: false
+featured: true
+featuredRank: 2
+featuredCategory: "Computational Biology & Uncertainty"
+featuredSummary: "Across 3,850 RNA sequences and eight held-out RNA families, physics-informed routing between neural structure prediction and thermodynamic folding improves macro-family F1 from 0.594 to 0.676. Incorporating thermodynamic probabilities and model disagreement reduces base-pair calibration error from 0.102 to 0.029."
 readingTime: "6 min"
 draft: false
 ---
