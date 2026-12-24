@@ -1,10 +1,14 @@
 ---
 title: "When Compiler Feedback Hurts: Proof Repair vs Blind Sampling in Lean 4"
 description: "A controlled 2×2 test on all 244 miniF2F-test theorems: throwing away broken Lean 4 proofs and starting fresh with an 8K thinking budget solved 182/244 (74.6%) in 20.6 s/theorem, beating closed-loop compiler-feedback repair by 12 theorems at the exact same token ceiling."
-author: "Vipul Vaibhaw"
+author: "BLR Compute"
 pubDate: 2026-12-22T12:00:00Z
 displayDate: "December 2026"
 subject: "Formal Math & Test-Time Compute"
+memoNumber: "04"
+programme: formal-reasoning
+secondaryProgrammes:
+  - efficient-intelligence
 readingTime: "4 min"
 draft: false
 ---

@@ -1,7 +1,7 @@
 ---
 title: "Founding Manifesto"
 description: "An independent computing collective started in Bengaluru to study systems, mathematics, and machine intelligence through direct experimentation."
-author: "blrcompute"
+author: "BLR Compute"
 pubDate: 2026-12-15
 displayDate: "December 2026"
 subject: "Founding"

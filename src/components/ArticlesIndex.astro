@@ -1,7 +1,9 @@
 ---
 import {
+  formatMonthYear,
   getArticleUrl,
-  sortPublishedArticles,
+  getNumberedMemos,
+  getProgrammeShortLabel,
   type ArticleEntry,
 } from '../lib/content';
 
@@ -10,41 +12,33 @@ interface Props {
 }
 
 const { articles } = Astro.props;
-const memos = sortPublishedArticles(articles).filter(
-  (article) => article.data.permalink !== '/manifesto'
-);
-
-const total = memos.length;
-
-function formatMemoDate(date: Date): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date);
-}
+const memos = getNumberedMemos(articles);
 ---
 
-<ol class="memo-list">
-  {memos.map((article, idx) => {
-    const memoNum = String(total - idx).padStart(2, '0');
-    const href = getArticleUrl(article);
-    const { title, description, pubDate } = article.data;
+<div class="pub-archive">
+  <div class="pub-head" aria-hidden="true">
+    <span>Memo</span>
+    <span>Title</span>
+    <span>Programme</span>
+    <span class="pub-date-col">Date</span>
+  </div>
+  <ol class="pub-list">
+    {memos.map(({ entry, memoNumber }) => {
+      const href = getArticleUrl(entry);
+      const { title, pubDate } = entry.data;
+      const category = getProgrammeShortLabel(entry);
+      const monthYear = formatMonthYear(pubDate);
 
-    return (
-      <li class="memo-item">
-        <div class="memo-meta">
-          <span class="memo-id">MEMO {memoNum}</span>
-          <time class="memo-date" datetime={pubDate.toISOString().slice(0, 10)}>
-            {formatMemoDate(pubDate)}
+      return (
+        <li class="pub-row">
+          <span class="pub-id">MEMO {memoNumber}</span>
+          <a class="pub-title" href={href}>{title}</a>
+          <span class="pub-category">{category}</span>
+          <time class="pub-date pub-date-col" datetime={pubDate.toISOString().slice(0, 7)}>
+            {monthYear}
           </time>
-        </div>
-        <h3 class="memo-title">
-          <a href={href}>{title}</a>
-        </h3>
-        <p class="memo-abstract">{description}</p>
-      </li>
-    );
-  })}
-</ol>
+        </li>
+      );
+    })}
+  </ol>
+</div>

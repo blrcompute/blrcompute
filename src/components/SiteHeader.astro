@@ -4,13 +4,19 @@ interface Props {
 }
 
 const { isHome = false } = Astro.props;
+const researchHref = isHome ? '#research' : '/#research';
+const publicationsHref = isHome ? '#publications' : '/#publications';
+const aboutHref = isHome ? '#about' : '/#about';
 ---
 
 <header class="site-header">
-  <a class="wordmark" href="/" aria-current={isHome ? 'page' : undefined}>blrcompute</a>
+  <a class="wordmark" href="/" aria-current={isHome ? 'page' : undefined}>
+    BLR Compute
+  </a>
   <nav class="site-nav" aria-label="Primary">
-    <a href="/manifesto">Manifesto</a>
+    <a href={researchHref}>Research</a>
+    <a href={publicationsHref}>Publications</a>
+    <a href={aboutHref}>About</a>
     <a href="https://github.com/blrcompute" rel="me noopener noreferrer">GitHub</a>
-    <a href="/rss.xml">RSS</a>
   </nav>
 </header>

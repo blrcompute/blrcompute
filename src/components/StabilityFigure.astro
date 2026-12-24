@@ -1,0 +1,188 @@
+---
+import { generateStabilityFigure } from '../lib/figures/stability';
+
+const fig = generateStabilityFigure();
+const { width, height, plot, axisX, axisY, xTicks, yTicks } = fig;
+---
+
+<figure class="stability-figure">
+  <svg
+    class="stability-svg"
+    viewBox={`0 0 ${width} ${height}`}
+    width={width}
+    height={height}
+    role="img"
+    aria-labelledby="rk-stability-title rk-stability-desc"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <title id="rk-stability-title">
+      Absolute stability regions for explicit Runge-Kutta methods
+    </title>
+    <desc id="rk-stability-desc">
+      Nested regions in the complex plane where the stability function satisfies |R_p(z)| &le; 1
+      for explicit Runge-Kutta methods of orders 1, 2, and 4.
+    </desc>
+
+    <!-- Plot frame -->
+    <rect
+      x={plot.left}
+      y={plot.top}
+      width={plot.right - plot.left}
+      height={plot.bottom - plot.top}
+      fill="none"
+      stroke="#DBD7CE"
+      stroke-width="0.9"
+    />
+
+    <!-- Subtle coordinate grid -->
+    {xTicks.map((t) => (
+      <line
+        x1={t.x}
+        y1={plot.top}
+        x2={t.x}
+        y2={plot.bottom}
+        stroke="#EAE6DE"
+        stroke-width="0.75"
+        stroke-dasharray={t.label === '0' ? 'none' : '2,3'}
+      />
+    ))}
+    {yTicks.map((t) => (
+      <line
+        x1={plot.left}
+        y1={t.y}
+        x2={plot.right}
+        y2={t.y}
+        stroke="#EAE6DE"
+        stroke-width="0.75"
+        stroke-dasharray="2,3"
+      />
+    ))}
+
+    <!-- Nested stability regions (filled subtly from largest to smallest) -->
+    <path d={fig.rk4Fill} fill="#1E3A5F" fill-opacity="0.065" stroke="none" />
+    <path d={fig.rk1Fill} fill="#1E3A5F" fill-opacity="0.045" stroke="none" />
+
+    <!-- Real and imaginary axes -->
+    <line
+      x1={plot.left}
+      y1={axisY}
+      x2={plot.right}
+      y2={axisY}
+      stroke="#A8A49B"
+      stroke-width="0.9"
+    />
+    <line
+      x1={axisX}
+      y1={plot.top}
+      x2={axisX}
+      y2={plot.bottom}
+      stroke="#A8A49B"
+      stroke-width="0.9"
+    />
+
+    <!-- Exact boundary curves |R_p(z)| = 1 -->
+    <path
+      d={fig.rk4Path}
+      fill="none"
+      stroke="#1E3A5F"
+      stroke-width="1.65"
+      stroke-linecap="round"
+    />
+    <path
+      d={fig.rk2Path}
+      fill="none"
+      stroke="#4B4A46"
+      stroke-width="1.15"
+      stroke-dasharray="4,2.5"
+      stroke-linecap="round"
+    />
+    <path
+      d={fig.rk1Path}
+      fill="none"
+      stroke="#6E6C66"
+      stroke-width="1.05"
+      stroke-dasharray="2,2"
+    />
+
+    <!-- Origin marker -->
+    <circle cx={axisX} cy={axisY} r="2.2" fill="#171716" />
+
+    <!-- Order labels -->
+    {fig.labels.map((lbl) => (
+      <text
+        x={lbl.x}
+        y={lbl.y}
+        fill={lbl.color}
+        font-family="IBM Plex Mono, ui-monospace, monospace"
+        font-size="9.5"
+        font-weight={lbl.text === 'RK4' ? '500' : '400'}
+        text-anchor="middle"
+      >
+        {lbl.text}
+      </text>
+    ))}
+
+    <!-- Axis tick labels -->
+    {xTicks.map((t) => (
+      <text
+        x={t.x}
+        y={plot.bottom + 14}
+        fill="#6E6C66"
+        font-family="IBM Plex Mono, ui-monospace, monospace"
+        font-size="9"
+        text-anchor="middle"
+      >
+        {t.label}
+      </text>
+    ))}
+    {yTicks.map((t) => (
+      <text
+        x={plot.left - 7}
+        y={t.y + 3}
+        fill="#6E6C66"
+        font-family="IBM Plex Mono, ui-monospace, monospace"
+        font-size="9"
+        text-anchor="end"
+      >
+        {t.label}
+      </text>
+    ))}
+
+    <!-- Axis titles -->
+    <text
+      x={(plot.left + plot.right) / 2}
+      y={height - 6}
+      fill="#4B4A46"
+      font-family="IBM Plex Mono, ui-monospace, monospace"
+      font-size="9.5"
+      text-anchor="middle"
+    >
+      Re(z)
+    </text>
+    <text
+      x={plot.left - 36}
+      y={plot.top + 8}
+      fill="#4B4A46"
+      font-family="IBM Plex Mono, ui-monospace, monospace"
+      font-size="9.5"
+      text-anchor="start"
+    >
+      Im(z)
+    </text>
+    <!-- Compact legend on the right margin -->
+    <line x1={plot.right + 14} y1={plot.top + 20} x2={plot.right + 30} y2={plot.top + 20} stroke="#1E3A5F" stroke-width="1.65" />
+    <text x={plot.right + 35} y={plot.top + 23} fill="#1E3A5F" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="9" font-weight="500">RK4</text>
+    <line x1={plot.right + 14} y1={plot.top + 38} x2={plot.right + 30} y2={plot.top + 38} stroke="#4B4A46" stroke-width="1.15" stroke-dasharray="4,2.5" />
+    <text x={plot.right + 35} y={plot.top + 41} fill="#4B4A46" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="9">RK2</text>
+    <line x1={plot.right + 14} y1={plot.top + 56} x2={plot.right + 30} y2={plot.top + 56} stroke="#6E6C66" stroke-width="1.05" stroke-dasharray="2,2" />
+    <text x={plot.right + 35} y={plot.top + 59} fill="#6E6C66" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="9">RK1</text>
+  </svg>
+  <figcaption class="stability-caption">
+    <span class="caption-label">FIG. 1</span>
+    Absolute stability domains
+    <span class="caption-math">
+      |R<sub>p</sub>(z)| &le; 1
+    </span>
+    for explicit Runge&ndash;Kutta schemes of order 1, 2, and 4 in &#x2102;.
+  </figcaption>
+</figure>

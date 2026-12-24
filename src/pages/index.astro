@@ -3,50 +3,178 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import GatheringsList from '../components/GatheringsList.astro';
+import StabilityFigure from '../components/StabilityFigure.astro';
+import FeaturedEvidenceFigure from '../components/FeaturedEvidenceFigure.astro';
 import ArticlesIndex from '../components/ArticlesIndex.astro';
+import GatheringsList from '../components/GatheringsList.astro';
+import {
+  RESEARCH_PROGRAMMES,
+  formatMonthYear,
+  getArticleUrl,
+  getProgrammeTitle,
+  getSelectedResearch,
+} from '../lib/content';
 
 const articles = await getCollection('articles');
 const gatherings = await getCollection('gatherings');
 const hasGatherings = gatherings.some((g) => !g.data.draft);
+
+const selected = getSelectedResearch(articles);
+const leadResearch = selected[0] ?? null;
+const secondaryResearch = selected.slice(1);
 ---
 
 <BaseLayout
-  title="blrcompute — Technical Memos"
-  description="Independent computing research notes from Bengaluru: systems engineering, quantisation, numerical methods, and formal theorem proving."
+  title="BLR Compute — Mathematically Verified Machine Intelligence"
+  description="An independent research laboratory in Bengaluru studying formal proof, low-precision inference and numerical algorithms."
   canonicalPath="/"
+  shellVariant="home"
 >
   <SiteHeader isHome />
 
   <main id="main">
-    <section class="intro" aria-label="About blrcompute">
-      <p>
-        Independent computing research notes from Bengaluru, India. Experiments in
-        systems engineering, low-precision inference, numerical methods, and formal
-        proofs. Read the <a href="/manifesto">founding manifesto</a>.
-      </p>
+    <!-- Institutional introduction -->
+    <section class="hero-statement" aria-label="Institutional introduction">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-heading">
+            Research at the intersection of mathematics, computation and intelligence.
+          </h1>
+          <p class="hero-lead">
+            An independent research laboratory in Bengaluru studying formal proof,
+            low-precision inference and numerical algorithms.
+          </p>
+          <p class="hero-links">
+            <a href="#selected">Selected research</a>
+            <span class="sep" aria-hidden="true">&middot;</span>
+            <a href="#publications">Publications</a>
+            <span class="sep" aria-hidden="true">&middot;</span>
+            <a href="/manifesto">Manifesto</a>
+          </p>
+        </div>
+        <div class="hero-visual">
+          <StabilityFigure />
+        </div>
+      </div>
     </section>
 
-    <section id="memos" class="section" aria-labelledby="memos-heading">
-      <div class="section-bar">
-        <h2 id="memos-heading" class="section-heading">Technical Memos</h2>
+    <!-- Selected research -->
+    {selected.length > 0 && (
+      <section id="selected" class="home-section" aria-labelledby="selected-heading">
+        <h2 id="selected-heading" class="section-kicker section-kicker-solo">
+          Selected Research
+        </h2>
+
+        {leadResearch && (
+          <article class="selected-lead">
+            <div class="selected-lead-copy">
+              <p class="entry-meta">
+                <span class="entry-id">MEMO {leadResearch.memoNumber}</span>
+                <span class="sep" aria-hidden="true">&middot;</span>
+                <span>{getProgrammeTitle(leadResearch.entry)}</span>
+              </p>
+              <h3 class="selected-lead-title">
+                <a href={getArticleUrl(leadResearch.entry)}>
+                  {leadResearch.entry.data.title}
+                </a>
+              </h3>
+              <p class="selected-abstract">
+                {leadResearch.entry.data.featuredSummary ?? leadResearch.entry.data.description}
+              </p>
+              <p class="selected-byline">
+                <span>{formatMonthYear(leadResearch.entry.data.pubDate)}</span>
+                <span class="sep" aria-hidden="true">&middot;</span>
+                <a class="read-link" href={getArticleUrl(leadResearch.entry)}>
+                  Read memo &rarr;
+                </a>
+              </p>
+            </div>
+            <div class="selected-lead-figure">
+              <FeaturedEvidenceFigure articleId={leadResearch.entry.id} />
+            </div>
+          </article>
+        )}
+
+        {secondaryResearch.length > 0 && (
+          <div class="selected-secondary-grid">
+            {secondaryResearch.map(({ entry, memoNumber }) => (
+              <article class="selected-secondary">
+                <p class="entry-meta">
+                  <span class="entry-id">MEMO {memoNumber}</span>
+                  <span class="sep" aria-hidden="true">&middot;</span>
+                  <span>{getProgrammeTitle(entry)}</span>
+                </p>
+                <h3 class="selected-secondary-title">
+                  <a href={getArticleUrl(entry)}>{entry.data.title}</a>
+                </h3>
+                <p class="selected-abstract">
+                  {entry.data.featuredSummary ?? entry.data.description}
+                </p>
+                <FeaturedEvidenceFigure articleId={entry.id} />
+                <p class="selected-byline">
+                  <span>{formatMonthYear(entry.data.pubDate)}</span>
+                  <span class="sep" aria-hidden="true">&middot;</span>
+                  <a class="read-link" href={getArticleUrl(entry)}>
+                    Read memo &rarr;
+                  </a>
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    )}
+
+    <!-- Research areas -->
+    <section id="research" class="home-section home-section-tight" aria-labelledby="research-heading">
+      <h2 id="research-heading" class="section-kicker section-kicker-solo">
+        Research Areas
+      </h2>
+
+      <div class="areas-grid">
+        {RESEARCH_PROGRAMMES.map((programme) => (
+          <article class="area-col">
+            <h3 class="area-title">{programme.title}</h3>
+            <p class="area-desc">{programme.description}</p>
+          </article>
+        ))}
       </div>
+    </section>
+
+    <!-- Publications archive -->
+    <section id="publications" class="home-section" aria-labelledby="publications-heading">
+      <h2 id="publications-heading" class="section-kicker section-kicker-solo">
+        Publications
+      </h2>
       <ArticlesIndex articles={articles} />
     </section>
 
-    <section id="bengaluru" class="section section-compact" aria-labelledby="bengaluru-heading">
-      <div class="section-bar">
-        <h2 id="bengaluru-heading" class="section-heading">In Bengaluru</h2>
+    <!-- About BLR Compute -->
+    <section id="about" class="home-section home-section-last" aria-labelledby="about-heading">
+      <div class="two-col-section">
+        <div class="two-col-label">
+          <h2 id="about-heading" class="section-kicker">About</h2>
+          <p class="location-note">Bengaluru, India</p>
+        </div>
+        <div class="two-col-body">
+          <p class="editorial-p">
+            BLR Compute is a small, compute-constrained independent laboratory founded
+            in December 2026. It focuses on empirical work checked against formal kernels
+            and numerical references.
+          </p>
+          <p class="about-links">
+            <a href="/manifesto">Founding manifesto</a>
+            <span class="sep" aria-hidden="true">&middot;</span>
+            <a href="https://github.com/blrcompute" rel="me noopener noreferrer">GitHub</a>
+          </p>
+          {hasGatherings && (
+            <div class="gatherings-subsection">
+              <h3 class="subsection-kicker">Gatherings</h3>
+              <GatheringsList gatherings={gatherings} />
+            </div>
+          )}
+        </div>
       </div>
-      {hasGatherings ? (
-        <GatheringsList gatherings={gatherings} />
-      ) : (
-        <p class="plain-note">
-          Small technical meetups and an engineering residency are in the works.
-          Until dates are posted, all work is published in the memos above and on{' '}
-          <a href="https://github.com/blrcompute" rel="me noopener noreferrer">GitHub</a>.
-        </p>
-      )}
     </section>
   </main>
 

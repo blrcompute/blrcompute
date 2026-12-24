@@ -1,10 +1,17 @@
 ---
 title: "Fixing 4-Bit QLoRA Merging Without BF16 Weights"
 description: "Testing fixed-grid stochastic rounding directly on MLX 4-bit weights: a 20-line merge rescues test pass@1 from 0.1% to 69.9% mean across two seeds (75.3% / 64.5%), exposing real per-equation seed variance."
-author: "Vipul Vaibhaw"
+author: "BLR Compute"
 pubDate: 2026-12-21
 displayDate: "December 2026"
 subject: "Local AI & Quantisation"
+memoNumber: "02"
+programme: efficient-intelligence
+secondaryProgrammes:
+  - scientific-computing
+featured: true
+featuredRank: 3
+featuredSummary: "Applying unbiased stochastic rounding directly to packed 4-bit MLX weights recovers QLoRA RL test pass@1 on eight PDE solver tasks from 0.1% (nearest rounding) to 69.9% mean across two seeds (75.3% / 64.5%) in under two seconds, without BF16 base weights. Per-equation seed variance remains open."
 readingTime: "4 min"
 draft: false
 ---

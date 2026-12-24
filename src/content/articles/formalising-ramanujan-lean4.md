@@ -1,10 +1,12 @@
 ---
 title: "Formalising Ramanujan's Identities in Lean 4 with an 8B Model"
 description: "Across 28 historically authentic Ramanujan theorems in Lean 4.9.0, Goedel-Prover-V2-8B in FP8 proved 20/28 (71.4%) in 19.6 minutes, exposing sharp gaps between algebraic proof skill, Mathlib API recall, and structural number theory."
-author: "Vipul Vaibhaw"
+author: "BLR Compute"
 pubDate: 2026-12-23T18:00:00Z
 displayDate: "December 2026"
 subject: "Formal Math & Theorem Proving"
+memoNumber: "07"
+programme: formal-reasoning
 readingTime: "4 min"
 draft: false
 ---

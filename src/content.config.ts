@@ -2,6 +2,12 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+export const programmeIdSchema = z.enum([
+  'formal-reasoning',
+  'efficient-intelligence',
+  'scientific-computing',
+]);
+
 const articles = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/articles' }),
   schema: z.object({
@@ -12,6 +18,12 @@ const articles = defineCollection({
     displayDate: z.string().optional(),
     updatedDate: z.coerce.date().optional(),
     subject: z.string().optional(),
+    memoNumber: z.string().optional(),
+    programme: programmeIdSchema.optional(),
+    secondaryProgrammes: z.array(programmeIdSchema).optional(),
+    featured: z.boolean().default(false),
+    featuredRank: z.number().int().positive().optional(),
+    featuredSummary: z.string().optional(),
     readingTime: z.string().optional(),
     permalink: z.string().optional(),
     draft: z.boolean().default(false),

@@ -1,10 +1,14 @@
 ---
 title: "Does 4-Bit Quantisation Break Formal Proofs, or Beat BF16 Per Minute?"
 description: "Across 9,760 Lean 4.9.0 kernel-verified proofs on miniF2F-test, FP8 is lossless and beats BF16 at every wall-clock budget, while NVFP4, MXFP4, and Hadamard-rotated MXFP4 drop 3.1–5.2 points on pass@1 and never beat FP8 per minute."
-author: "Vipul Vaibhaw"
+author: "BLR Compute"
 pubDate: 2026-12-22
 displayDate: "December 2026"
 subject: "Formal Math & Quantisation"
+memoNumber: "03"
+programme: efficient-intelligence
+secondaryProgrammes:
+  - formal-reasoning
 readingTime: "4 min"
 draft: false
 ---

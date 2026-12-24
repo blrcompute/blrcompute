@@ -2,6 +2,49 @@ import type { CollectionEntry } from 'astro:content';
 
 export type ArticleEntry = CollectionEntry<'articles'>;
 export type GatheringEntry = CollectionEntry<'gatherings'>;
+export type ProgrammeId =
+  | 'formal-reasoning'
+  | 'efficient-intelligence'
+  | 'scientific-computing';
+
+export interface ResearchProgramme {
+  id: ProgrammeId;
+  code: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+}
+
+export const RESEARCH_PROGRAMMES: ResearchProgramme[] = [
+  {
+    id: 'formal-reasoning',
+    code: 'I',
+    title: 'Formal Reasoning & Verification',
+    shortTitle: 'Formal Reasoning',
+    description:
+      'Understanding mathematical reasoning, formal theorem proving, proof repair and machine-verifiable correctness.',
+  },
+  {
+    id: 'efficient-intelligence',
+    code: 'II',
+    title: 'Efficient Machine Intelligence',
+    shortTitle: 'Efficient Intelligence',
+    description:
+      'Investigating adaptive test-time computation, internal representations, quantization and compute-efficient reasoning.',
+  },
+  {
+    id: 'scientific-computing',
+    code: 'III',
+    title: 'Scientific Computing',
+    shortTitle: 'Scientific Computing',
+    description:
+      'Exploring AI-generated numerical algorithms, mathematical guarantees, numerical stability and computational physics.',
+  },
+];
+
+export const PROGRAMME_MAP: Record<ProgrammeId, ResearchProgramme> = Object.fromEntries(
+  RESEARCH_PROGRAMMES.map((p) => [p.id, p])
+) as Record<ProgrammeId, ResearchProgramme>;
 
 const WORDS_PER_MINUTE = 220;
 
@@ -10,6 +53,79 @@ export function getArticleUrl(article: ArticleEntry): string {
     return article.data.permalink;
   }
   return `/articles/${article.id}`;
+}
+
+export function getPublishedMemos(entries: ArticleEntry[]): ArticleEntry[] {
+  return sortPublishedArticles(entries).filter(
+    (entry) => entry.data.permalink !== '/manifesto'
+  );
+}
+
+/**
+ * Returns published memos annotated with a stable memo identifier.
+ * Explicit frontmatter `memoNumber` wins; otherwise derived chronologically (01, 02, ...).
+ */
+export function getNumberedMemos(
+  entries: ArticleEntry[]
+): Array<{ entry: ArticleEntry; memoNumber: string }> {
+  const newestFirst = getPublishedMemos(entries);
+  const total = newestFirst.length;
+  return newestFirst.map((entry, idx) => ({
+    entry,
+    memoNumber: entry.data.memoNumber ?? String(total - idx).padStart(2, '0'),
+  }));
+}
+
+export function getSelectedResearch(
+  entries: ArticleEntry[]
+): Array<{ entry: ArticleEntry; memoNumber: string }> {
+  return getNumberedMemos(entries)
+    .filter(({ entry }) => entry.data.featured)
+    .sort((a, b) => {
+      const rankA = a.entry.data.featuredRank ?? Number.MAX_SAFE_INTEGER;
+      const rankB = b.entry.data.featuredRank ?? Number.MAX_SAFE_INTEGER;
+      if (rankA !== rankB) return rankA - rankB;
+      return b.entry.data.pubDate.valueOf() - a.entry.data.pubDate.valueOf();
+    });
+}
+
+export function getProgrammeMemos(
+  entries: ArticleEntry[],
+  programmeId: ProgrammeId
+): Array<{ entry: ArticleEntry; memoNumber: string; isPrimary: boolean }> {
+  return getNumberedMemos(entries)
+    .filter(
+      ({ entry }) =>
+        entry.data.programme === programmeId ||
+        (entry.data.secondaryProgrammes?.includes(programmeId) ?? false)
+    )
+    .map(({ entry, memoNumber }) => ({
+      entry,
+      memoNumber,
+      isPrimary: entry.data.programme === programmeId,
+    }));
+}
+
+export function getProgrammeShortLabel(entry: ArticleEntry): string {
+  if (entry.data.programme && PROGRAMME_MAP[entry.data.programme]) {
+    return PROGRAMME_MAP[entry.data.programme].shortTitle;
+  }
+  return entry.data.subject ?? 'Research';
+}
+
+export function getProgrammeTitle(entry: ArticleEntry): string {
+  if (entry.data.programme && PROGRAMME_MAP[entry.data.programme]) {
+    return PROGRAMME_MAP[entry.data.programme].title;
+  }
+  return entry.data.subject ?? 'Research';
+}
+
+export function formatMonthYear(date: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 }
 
 export function estimateReadingTime(article: ArticleEntry): string {

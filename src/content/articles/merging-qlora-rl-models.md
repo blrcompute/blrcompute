@@ -1,10 +1,14 @@
 ---
 title: "Why Merging a 4-Bit QLoRA RL Model Back to 4-Bit Fails"
 description: "An investigation on an Apple M4 Pro: merging a 102 MB physics-RL adapter into its 4-bit base collapsed test pass@1 from 69.9% to 2.6%, merging into BF16 and re-quantising to 4-bit kept 75.1%, and quantising to 8-bit dropped it to 24.6%."
-author: "Vipul Vaibhaw"
+author: "BLR Compute"
 pubDate: 2026-12-20
 displayDate: "December 2026"
 subject: "Local AI & Quantisation"
+memoNumber: "01"
+programme: scientific-computing
+secondaryProgrammes:
+  - efficient-intelligence
 readingTime: "4 min"
 draft: false
 ---

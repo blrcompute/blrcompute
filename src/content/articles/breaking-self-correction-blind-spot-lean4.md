@@ -1,10 +1,17 @@
 ---
 title: "Dissecting the Self-Correction Blind Spot in Lean 4"
 description: "Five matched 8K-token runs on miniF2F-test separate chat-role anchoring from broken-code anchoring: reframing a failed proof as an external draft did not help (168/244), stripping broken tactics via Lean 4 prefix rollback or showing only the stuck goal recovered half the gap (176/244), and fresh Blind 8K still won (182/244)."
-author: "Vipul Vaibhaw"
+author: "BLR Compute"
 pubDate: 2026-12-23
 displayDate: "December 2026"
 subject: "Formal Math & Test-Time Compute"
+memoNumber: "05"
+programme: formal-reasoning
+secondaryProgrammes:
+  - efficient-intelligence
+featured: true
+featuredRank: 2
+featuredSummary: "Five matched 8K-token runs on miniF2F-test (n = 244) separate chat-role framing from in-context code anchoring. Reframing a failed proof as an external draft did not help (168/244 vs 170/244). Prefix rollback and goal-only prompts each reached 176/244; fresh Blind 8K still led at 182/244 (74.6%)."
 readingTime: "4 min"
 draft: false
 ---
@@ -53,22 +60,28 @@ To separate those mechanisms directly in Lean 4.9.0, I ran three new `FP8` inter
   <text x="279.6" y="229" text-anchor="middle" class="ax">180</text>
   <line x1="128.0" y1="46" x2="128.0" y2="214" stroke="#999999" stroke-width="1"/>
   <line x1="128.0" y1="214" x2="316.0" y2="214" stroke="#999999" stroke-width="1"/>
-  <text x="222.0" y="247" text-anchor="middle" class="ax">Theorems proved (R0 + 2 rounds x 2)</text>
+  <line x1="291.7" y1="46" x2="291.7" y2="214" stroke="#1f5a4a" stroke-width="0.9" stroke-dasharray="2,2" opacity="0.5"/>
+  <text x="222.0" y="247" text-anchor="middle" class="ax">Theorems proved / 244 (dot plot, matched 8K)</text>
+  <line x1="128.0" y1="67.0" x2="291.7" y2="67.0" stroke="#e6e6e6" stroke-width="1"/>
   <text x="121.0" y="70.5" text-anchor="end" class="lbl">Role-Decoupled 8K</text>
-  <rect x="128.0" y="58.0" width="78.8" height="18" fill="#9e3e2e"/>
-  <text x="211.8" y="70.5" class="val">168 (68.9%)</text>
+  <circle cx="206.8" cy="67.0" r="4.2" fill="#9e3e2e"/>
+  <text x="299.0" y="70.5" class="val">168 (68.9%)</text>
+  <line x1="128.0" y1="99.0" x2="291.7" y2="99.0" stroke="#e6e6e6" stroke-width="1"/>
   <text x="121.0" y="102.5" text-anchor="end" class="lbl">Repair 8K</text>
-  <rect x="128.0" y="90.0" width="91.0" height="18" fill="#b4604a"/>
-  <text x="224.0" y="102.5" class="val">170 (69.7%)</text>
+  <circle cx="219.0" cy="99.0" r="4.2" fill="#b4604a"/>
+  <text x="299.0" y="102.5" class="val">170 (69.7%)</text>
+  <line x1="128.0" y1="131.0" x2="291.7" y2="131.0" stroke="#e6e6e6" stroke-width="1"/>
   <text x="121.0" y="134.5" text-anchor="end" class="lbl">Prefix-Rollback 8K</text>
-  <rect x="128.0" y="122.0" width="127.4" height="18" fill="#1a3e7a"/>
-  <text x="260.4" y="134.5" class="val">176 (72.1%)</text>
+  <circle cx="255.3" cy="131.0" r="4.2" fill="#1a3e7a"/>
+  <text x="299.0" y="134.5" class="val">176 (72.1%)</text>
+  <line x1="128.0" y1="163.0" x2="291.7" y2="163.0" stroke="#e6e6e6" stroke-width="1"/>
   <text x="121.0" y="166.5" text-anchor="end" class="lbl">Goal-Only 8K</text>
-  <rect x="128.0" y="154.0" width="127.4" height="18" fill="#2f5f9e"/>
-  <text x="260.4" y="166.5" class="val">176 (72.1%)</text>
+  <circle cx="255.3" cy="163.0" r="4.2" fill="#2f5f9e"/>
+  <text x="299.0" y="166.5" class="val">176 (72.1%)</text>
+  <line x1="128.0" y1="195.0" x2="291.7" y2="195.0" stroke="#e6e6e6" stroke-width="1"/>
   <text x="121.0" y="198.5" text-anchor="end" class="lbl">Blind 8K</text>
-  <rect x="128.0" y="186.0" width="163.7" height="18" fill="#1f5a4a"/>
-  <text x="296.7" y="198.5" class="val">182 (74.6%)</text>
+  <circle cx="291.7" cy="195.0" r="4.5" fill="#1f5a4a"/>
+  <text x="299.0" y="198.5" class="val">182 (74.6%)</text>
   <line x1="420.0" y1="214.0" x2="626.0" y2="214.0" stroke="#999999" stroke-width="1"/>
   <text x="414.0" y="217.0" text-anchor="end" class="ax">0%</text>
   <line x1="420.0" y1="167.7" x2="626.0" y2="167.7" stroke="#e2e2e2" stroke-width="1" stroke-dasharray="2,3"/>
